@@ -1,0 +1,131 @@
+import { HF, WEATHER_TINT, tempColor } from '../theme'
+import WeatherIcon from './WeatherIcon'
+
+export default function Hero({ day }) {
+  return (
+    <section className="smn-hero" style={{
+      position: "relative",
+      background: HF.card,
+      border: `1px solid ${HF.hairline}`,
+      borderRadius: 18,
+      padding: "28px 30px",
+      boxShadow: "0 1px 0 rgba(255,255,255,.8) inset, 0 1px 2px rgba(31,26,19,.04), 0 12px 30px -18px rgba(31,26,19,.18)",
+      overflow: "hidden",
+    }}>
+      <div aria-hidden style={{
+        position: "absolute", inset: 0, pointerEvents: "none",
+        background: `radial-gradient(120% 60% at 10% -10%, ${HF.paperDeep}66, transparent 60%)`,
+      }} />
+
+      <div style={{ position: "relative", display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 24, alignItems: "start" }}>
+        <div>
+          <div className="smn-hero-eyebrow" style={{
+            fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+            fontSize: 11, letterSpacing: ".18em", textTransform: "uppercase",
+            color: HF.inkFaint, marginBottom: 12,
+          }}>
+            <span>Aujourd'hui</span>
+            <span className="smn-hero-eyebrow-sep"> · </span>
+            <span>jeudi 15 mai</span>
+          </div>
+
+          <div className="smn-hero-headline" style={{
+            fontFamily: "'Instrument Serif', serif",
+            fontSize: 72, lineHeight: .92, fontWeight: 400,
+            letterSpacing: "-0.02em", color: HF.ink, marginBottom: 4,
+          }}>
+            {day.cond}
+          </div>
+
+          <div style={{ display: "flex", alignItems: "baseline", gap: 14, marginTop: 8, whiteSpace: "nowrap" }}>
+            <span className="smn-hero-max" style={{
+              fontFamily: "'Instrument Serif', serif",
+              fontStyle: "italic", fontSize: 68, lineHeight: 1,
+              color: tempColor(day.max), letterSpacing: "-0.03em",
+            }}>{day.max}°</span>
+            <span className="smn-hero-min" style={{
+              fontFamily: "'Instrument Serif', serif",
+              fontSize: 30, color: HF.inkFaint, fontStyle: "italic",
+            }}>/ {day.min}°</span>
+          </div>
+        </div>
+
+        <div className="smn-hero-icon" style={{
+          width: 110, height: 110, borderRadius: "50%",
+          background: `radial-gradient(circle at 35% 30%, ${WEATHER_TINT[day.type]} 0%, ${WEATHER_TINT[day.type]}00 70%)`,
+          display: "grid", placeItems: "center",
+          marginTop: 6,
+        }}>
+          <WeatherIcon type={day.type} size={86} />
+        </div>
+      </div>
+
+      <div style={{ position: "relative", marginTop: 22 }}>
+        <div style={{
+          display: "flex", justifyContent: "space-between",
+          fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+          letterSpacing: ".14em", color: HF.inkFaint, marginBottom: 8,
+          textTransform: "uppercase", whiteSpace: "nowrap", gap: 12,
+        }}>
+          <span>Min · matin</span>
+          <span>Max · après-midi</span>
+        </div>
+        <div style={{
+          height: 8, borderRadius: 999, position: "relative",
+          background: `linear-gradient(to right, ${tempColor(day.min)}, ${tempColor((day.min + day.max) / 2)}, ${tempColor(day.max)})`,
+        }}>
+          <div style={{
+            position: "absolute", left: 0, top: -3, width: 14, height: 14, borderRadius: "50%",
+            background: "#fff", border: `2px solid ${tempColor(day.min)}`,
+          }} />
+          <div style={{
+            position: "absolute", right: 0, top: -3, width: 14, height: 14, borderRadius: "50%",
+            background: "#fff", border: `2px solid ${tempColor(day.max)}`,
+          }} />
+        </div>
+      </div>
+
+      <div className="smn-hero-split" style={{
+        marginTop: 22,
+        display: "grid",
+        gridTemplateColumns: "1fr 1px 1fr",
+      }}>
+        {[
+          { lbl: "Matin",      type: day.am, sub: "06:00 — 12:00" },
+          null,
+          { lbl: "Après-midi", type: day.pm, sub: "12:00 — 19:00" },
+        ].map((p, i) => {
+          if (!p) return <div key={i} className="smn-hero-split-divider" style={{ background: HF.hairline, alignSelf: "stretch" }} />
+          return (
+            <div key={i} className="smn-hero-split-cell" style={{ display: "flex", alignItems: "center", gap: 16, padding: "0 18px" }}>
+              <WeatherIcon type={p.type} size={38} />
+              <div>
+                <div style={{
+                  fontFamily: "'Instrument Serif', serif",
+                  fontSize: 22, color: HF.ink, lineHeight: 1,
+                }}>{p.lbl}</div>
+                <div style={{
+                  fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+                  color: HF.inkFaint, marginTop: 6, letterSpacing: ".05em",
+                }}>{p.sub}</div>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <div style={{
+        marginTop: 18,
+        paddingTop: 16,
+        borderTop: `1px solid ${HF.hairline}`,
+        display: "flex", gap: 28, flexWrap: "wrap",
+        fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+        color: HF.inkSoft, letterSpacing: ".04em",
+      }}>
+        <span><span style={{ color: HF.inkFaint }}>Précipitations</span>  {day.pop}%</span>
+        <span><span style={{ color: HF.inkFaint }}>Humidité</span>  {day.hum}%</span>
+        <span><span style={{ color: HF.inkFaint }}>Vent</span>  {day.wind} km/h NO</span>
+      </div>
+    </section>
+  )
+}
