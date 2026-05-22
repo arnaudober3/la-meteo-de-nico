@@ -36,7 +36,7 @@ export default function RangeList({ days }) {
         borderRadius: 18,
         overflow: "hidden",
       }}>
-        <div style={{
+        <div className="smn-range-row smn-range-head" style={{
           display: "grid",
           gridTemplateColumns: "120px 36px 130px 1fr 76px",
           alignItems: "center",
@@ -48,7 +48,7 @@ export default function RangeList({ days }) {
         }}>
           <span>Jour</span>
           <span></span>
-          <span>Conditions</span>
+          <span className="smn-range-condition">Conditions</span>
           <div style={{ position: "relative", height: 14 }}>
             {ticks.map((v) => {
               const left = ((v - weekMin) / span) * 100
@@ -67,7 +67,7 @@ export default function RangeList({ days }) {
           const left  = ((d.min - weekMin) / span) * 100
           const width = ((d.max - d.min) / span) * 100
           return (
-            <div key={i} style={{
+            <div key={i} className="smn-range-row" style={{
               display: "grid",
               gridTemplateColumns: "120px 36px 130px 1fr 76px",
               alignItems: "center",
@@ -90,7 +90,7 @@ export default function RangeList({ days }) {
                 <WeatherIcon type={d.type} size={28} />
               </div>
 
-              <div style={{
+              <div className="smn-range-condition" style={{
                 fontFamily: "'Instrument Serif', serif",
                 fontSize: 18, color: HF.ink, lineHeight: 1.2,
               }}>{d.cond}</div>

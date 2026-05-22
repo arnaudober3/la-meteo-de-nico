@@ -8,14 +8,15 @@ function App() {
   const rest = HIFI_WEEK.slice(1)
 
   return (
-    <main style={{
+    <main className="smn-main" style={{
       maxWidth: 920,
       margin: "0 auto",
       padding: "32px 24px 80px",
       color: HF.ink,
     }}>
-      <header style={{
+      <header className="smn-header" style={{
         display: "flex", alignItems: "baseline", justifyContent: "space-between",
+        gap: 16,
         marginBottom: 22,
         paddingBottom: 18,
         borderBottom: `1px solid ${HF.hairline}`,
@@ -26,7 +27,7 @@ function App() {
             letterSpacing: ".22em", textTransform: "uppercase",
             color: HF.inkFaint, marginBottom: 6,
           }}>Bulletin local · Nicolas</div>
-          <h1 style={{
+          <h1 className="smn-header-title" style={{
             margin: 0,
             fontFamily: "'Instrument Serif', serif",
             fontSize: 36, fontWeight: 400, letterSpacing: "-0.02em",
@@ -35,7 +36,7 @@ function App() {
             Mulhouse, <span style={{ fontStyle: "italic", color: HF.inkSoft }}>Haut-Rhin</span>
           </h1>
         </div>
-        <div style={{
+        <div className="smn-header-meta" style={{
           fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
           letterSpacing: ".06em", color: HF.inkSoft, textAlign: "right",
         }}>

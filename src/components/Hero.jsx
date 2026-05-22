@@ -3,7 +3,7 @@ import WeatherIcon from './WeatherIcon'
 
 export default function Hero({ day }) {
   return (
-    <section style={{
+    <section className="smn-hero" style={{
       position: "relative",
       background: HF.card,
       border: `1px solid ${HF.hairline}`,
@@ -19,15 +19,17 @@ export default function Hero({ day }) {
 
       <div style={{ position: "relative", display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 24, alignItems: "start" }}>
         <div>
-          <div style={{
+          <div className="smn-hero-eyebrow" style={{
             fontFamily: "'JetBrains Mono', ui-monospace, monospace",
             fontSize: 11, letterSpacing: ".18em", textTransform: "uppercase",
             color: HF.inkFaint, marginBottom: 12,
           }}>
-            Aujourd'hui · jeudi 15 mai
+            <span>Aujourd'hui</span>
+            <span className="smn-hero-eyebrow-sep"> · </span>
+            <span>jeudi 15 mai</span>
           </div>
 
-          <div style={{
+          <div className="smn-hero-headline" style={{
             fontFamily: "'Instrument Serif', serif",
             fontSize: 72, lineHeight: .92, fontWeight: 400,
             letterSpacing: "-0.02em", color: HF.ink, marginBottom: 4,
@@ -36,19 +38,19 @@ export default function Hero({ day }) {
           </div>
 
           <div style={{ display: "flex", alignItems: "baseline", gap: 14, marginTop: 8, whiteSpace: "nowrap" }}>
-            <span style={{
+            <span className="smn-hero-max" style={{
               fontFamily: "'Instrument Serif', serif",
               fontStyle: "italic", fontSize: 68, lineHeight: 1,
               color: tempColor(day.max), letterSpacing: "-0.03em",
             }}>{day.max}°</span>
-            <span style={{
+            <span className="smn-hero-min" style={{
               fontFamily: "'Instrument Serif', serif",
               fontSize: 30, color: HF.inkFaint, fontStyle: "italic",
             }}>/ {day.min}°</span>
           </div>
         </div>
 
-        <div style={{
+        <div className="smn-hero-icon" style={{
           width: 110, height: 110, borderRadius: "50%",
           background: `radial-gradient(circle at 35% 30%, ${WEATHER_TINT[day.type]} 0%, ${WEATHER_TINT[day.type]}00 70%)`,
           display: "grid", placeItems: "center",
@@ -83,7 +85,7 @@ export default function Hero({ day }) {
         </div>
       </div>
 
-      <div style={{
+      <div className="smn-hero-split" style={{
         marginTop: 22,
         display: "grid",
         gridTemplateColumns: "1fr 1px 1fr",
@@ -93,9 +95,9 @@ export default function Hero({ day }) {
           null,
           { lbl: "Après-midi", type: day.pm, sub: "12:00 — 19:00" },
         ].map((p, i) => {
-          if (!p) return <div key={i} style={{ background: HF.hairline, alignSelf: "stretch" }} />
+          if (!p) return <div key={i} className="smn-hero-split-divider" style={{ background: HF.hairline, alignSelf: "stretch" }} />
           return (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 16, padding: "0 18px" }}>
+            <div key={i} className="smn-hero-split-cell" style={{ display: "flex", alignItems: "center", gap: 16, padding: "0 18px" }}>
               <WeatherIcon type={p.type} size={38} />
               <div>
                 <div style={{
