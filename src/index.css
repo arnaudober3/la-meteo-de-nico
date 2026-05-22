@@ -2,7 +2,40 @@
   box-sizing: border-box;
 }
 
-body {
+html, body {
   margin: 0;
-  font-family: system-ui, -apple-system, sans-serif;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background: #f4efe4;
+  background-image:
+    radial-gradient(1200px 600px at 80% -100px, #ebe5d6, transparent),
+    radial-gradient(900px 500px at -10% 100%, #ebe5d680, transparent);
+  color: #1f1a13;
+  font-family: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  text-rendering: optimizeLegibility;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0.5cm;
+}
+
+@media print {
+  html, body {
+    background: #f4efe4 !important;
+  }
+  section, header, footer {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
