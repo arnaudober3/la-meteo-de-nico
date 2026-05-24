@@ -39,7 +39,7 @@ function AdminLayout() {
         {mobileView !== 'list' && (
           <button
             type="button"
-            className="ad-btn ghost ad-mobile-back"
+            className="adm-btn ghost adm-mobile-back"
             onClick={() => setMobileView('list')}
           >
             ← Retour
@@ -51,7 +51,7 @@ function AdminLayout() {
       </AdminHeader>
 
       <div
-        className={`ad-layout-grid ad-mobile-${mobileView}`}
+        className={`adm-layout-grid adm-mobile-${mobileView}`}
         style={{
           flex: 1,
           display: 'grid',
@@ -60,7 +60,7 @@ function AdminLayout() {
         }}
       >
         <DayPicker selectedId={selectedId} onSelect={handleSelect} />
-        <section className="ad-editor-section" style={{ overflow: 'auto', background: T.bg }}>
+        <section className="adm-editor-section" style={{ overflow: 'auto', background: T.bg }}>
           {selectedId === '__advice' ? <AdviceEditor /> : <DayEditor day={day} />}
         </section>
       </div>
