@@ -43,7 +43,7 @@ export default function AdminHeader({ title, subtitle, children }) {
           <div style={{ marginTop: 4, fontSize: 13, color: T.inkSoft }}>{subtitle}</div>
         )}
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{children}</div>
+      <div style={{ display: 'flex', alignItems: 'center', flex: 1, gap: 10 }}>{children}</div>
     </header>
   )
 }

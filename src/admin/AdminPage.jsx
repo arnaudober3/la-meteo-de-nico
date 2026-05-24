@@ -36,14 +36,18 @@ function AdminLayout() {
         title="Éditeur de prévisions"
         subtitle={`${state.city}, ${state.region}`}
       >
-        <button
-          type="button"
-          className="ad-btn ghost ad-mobile-back"
-          onClick={() => setMobileView('list')}
-        >
-          ← Retour
-        </button>
-        <SaveBar onSave={save} dirty={dirty} lastUpdate={state.lastUpdate} />
+        {mobileView !== 'list' && (
+          <button
+            type="button"
+            className="ad-btn ghost ad-mobile-back"
+            onClick={() => setMobileView('list')}
+          >
+            ← Retour
+          </button>
+        )}
+        <div style={{ marginLeft: 'auto' }}>
+          <SaveBar onSave={save} dirty={dirty} lastUpdate={state.lastUpdate} />
+        </div>
       </AdminHeader>
 
       <div
