@@ -35,7 +35,7 @@ export default function AdviceEditor() {
       </div>
       <Field label="Texte">
         <textarea
-          className="ad-textarea"
+          className="adm-textarea"
           rows={8}
           value={state.advice}
           onChange={(e) => patch({ advice: e.target.value })}

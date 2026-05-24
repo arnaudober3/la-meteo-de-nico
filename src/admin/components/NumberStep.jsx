@@ -1,6 +1,6 @@
 export default function NumberStep({ value, onChange, min = -50, max = 80, suffix }) {
   return (
-    <div className="ad-num">
+    <div className="adm-num">
       <button type="button" onClick={() => onChange(Math.max(min, value - 1))}>
         −
       </button>
@@ -16,7 +16,7 @@ export default function NumberStep({ value, onChange, min = -50, max = 80, suffi
         +
       </button>
       {suffix && (
-        <span style={{ padding: '0 8px', color: 'var(--ad-ink-faint)', fontSize: 12 }}>
+        <span style={{ padding: '0 8px', color: 'var(--adm-ink-faint)', fontSize: 12 }}>
           {suffix}
         </span>
       )}

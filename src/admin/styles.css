@@ -1,5 +1,5 @@
-.ad-input,
-.ad-textarea {
+.adm-input,
+.adm-textarea {
   appearance: none;
   -webkit-appearance: none;
   font: inherit;
@@ -7,15 +7,15 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  background: var(--ad-input-bg);
-  border: 1px solid var(--ad-line);
+  background: var(--adm-input-bg);
+  border: 1px solid var(--adm-line);
   border-radius: 8px;
   padding: 7px 10px;
   transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
   outline: none;
 }
 
-.ad-select {
+.adm-select {
   appearance: none;
   -webkit-appearance: none;
   font: inherit;
@@ -23,8 +23,8 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  background: var(--ad-input-bg);
-  border: 1px solid var(--ad-line);
+  background: var(--adm-input-bg);
+  border: 1px solid var(--adm-line);
   border-radius: 8px;
   padding: 7px 32px 7px 10px;
   transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
@@ -35,26 +35,26 @@
   background-position: right 10px center;
 }
 
-.ad-input:hover,
-.ad-select:hover,
-.ad-textarea:hover {
-  border-color: var(--ad-line-strong);
+.adm-input:hover,
+.adm-select:hover,
+.adm-textarea:hover {
+  border-color: var(--adm-line-strong);
 }
 
-.ad-input:focus,
-.ad-select:focus,
-.ad-textarea:focus  {
-  border-color: var(--ad-accent);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ad-accent) 20%, transparent);
+.adm-input:focus,
+.adm-select:focus,
+.adm-textarea:focus  {
+  border-color: var(--adm-accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--adm-accent) 20%, transparent);
 }
 
-.ad-textarea {
+.adm-textarea {
   resize: vertical;
   min-height: 72px;
   line-height: 1.5;
 }
 
-.ad-btn {
+.adm-btn {
   appearance: none;
   border: 0;
   cursor: pointer;
@@ -68,47 +68,47 @@
   gap: 8px;
 }
 
-.ad-btn:active {
+.adm-btn:active {
   transform: translateY(0.5px);
 }
 
-.ad-btn.primary {
-  background: var(--ad-accent);
+.adm-btn.primary {
+  background: var(--adm-accent);
   color: #fff;
 }
 
-.ad-btn.primary:hover {
+.adm-btn.primary:hover {
   filter: brightness(1.07);
 }
 
-.ad-btn.ghost {
+.adm-btn.ghost {
   background: transparent;
-  color: var(--ad-ink-soft);
-  border: 1px solid var(--ad-line);
+  color: var(--adm-ink-soft);
+  border: 1px solid var(--adm-line);
 }
 
-.ad-btn.ghost:hover {
-  background: var(--ad-card-alt);
-  color: var(--ad-ink);
+.adm-btn.ghost:hover {
+  background: var(--adm-card-alt);
+  color: var(--adm-ink);
 }
 
-.ad-btn[disabled] {
+.adm-btn[disabled] {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-.ad-num {
+.adm-num {
   display: inline-flex;
   align-items: center;
   gap: 0;
-  background: var(--ad-input-bg);
-  border: 1px solid var(--ad-line);
+  background: var(--adm-input-bg);
+  border: 1px solid var(--adm-line);
   border-radius: 8px;
   overflow: hidden;
   width: 100%;
 }
 
-.ad-num input {
+.adm-num input {
   flex: 1;
   width: 100%;
   border: 0;
@@ -121,42 +121,42 @@
   -moz-appearance: textfield;
 }
 
-.ad-num input::-webkit-outer-spin-button,
-.ad-num input::-webkit-inner-spin-button {
+.adm-num input::-webkit-outer-spin-button,
+.adm-num input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
-.ad-num button {
+.adm-num button {
   appearance: none;
   border: 0;
   background: transparent;
   width: 26px;
   height: 100%;
   cursor: pointer;
-  color: var(--ad-ink-soft);
+  color: var(--adm-ink-soft);
   font: inherit;
   font-size: 14px;
   line-height: 1;
   transition: background 0.1s, color 0.1s;
 }
 
-.ad-num button:hover {
-  background: var(--ad-card-alt);
-  color: var(--ad-ink);
+.adm-num button:hover {
+  background: var(--adm-card-alt);
+  color: var(--adm-ink);
 }
 
-.ad-chip-row {
+.adm-chip-row {
   display: flex;
   gap: 4px;
   flex-wrap: wrap;
 }
 
-.ad-chip {
+.adm-chip {
   appearance: none;
-  border: 1px solid var(--ad-line);
-  background: var(--ad-input-bg);
-  color: var(--ad-ink-soft);
+  border: 1px solid var(--adm-line);
+  background: var(--adm-input-bg);
+  color: var(--adm-ink-soft);
   font: inherit;
   font-size: 12px;
   font-weight: 500;
@@ -169,68 +169,68 @@
   transition: all 0.12s;
 }
 
-.ad-chip:hover {
-  border-color: var(--ad-line-strong);
-  color: var(--ad-ink);
+.adm-chip:hover {
+  border-color: var(--adm-line-strong);
+  color: var(--adm-ink);
 }
 
-.ad-chip[aria-pressed='true'] {
-  background: var(--ad-ink);
-  border-color: var(--ad-ink);
-  color: var(--ad-bg);
+.adm-chip[aria-pressed='true'] {
+  background: var(--adm-ink);
+  border-color: var(--adm-ink);
+  color: var(--adm-bg);
 }
 
 /* ── Editor section padding ── */
-.ad-editor-section {
+.adm-editor-section {
   padding: 32px 40px;
 }
 
 /* ── Back button: desktop hidden, mobile shown ── */
-.ad-mobile-back {
+.adm-mobile-back {
   display: none;
 }
 
 @media (max-width: 720px) {
   /* Collapse sidebar/editor into single column */
-  .ad-layout-grid {
+  .adm-layout-grid {
     grid-template-columns: 1fr !important;
   }
 
   /* List view: show sidebar, hide editor */
-  .ad-layout-grid.ad-mobile-list aside  { display: flex !important; }
-  .ad-layout-grid.ad-mobile-list .ad-editor-section { display: none !important; }
+  .adm-layout-grid.adm-mobile-list aside  { display: flex !important; }
+  .adm-layout-grid.adm-mobile-list .adm-editor-section { display: none !important; }
 
   /* Edit view: hide sidebar, show editor */
-  .ad-layout-grid.ad-mobile-edit aside  { display: none !important; }
-  .ad-layout-grid.ad-mobile-edit .ad-editor-section { display: block !important; }
+  .adm-layout-grid.adm-mobile-edit aside  { display: none !important; }
+  .adm-layout-grid.adm-mobile-edit .adm-editor-section { display: block !important; }
 
-  .ad-editor-section {
+  .adm-editor-section {
     padding: 20px 16px;
   }
 
-  .ad-mobile-back {
+  .adm-mobile-back {
     display: inline-flex;
   }
 
   /* Form grids: stack on mobile */
-  .ad-grid-2,
-  .ad-grid-3 {
+  .adm-grid-2,
+  .adm-grid-3 {
     grid-template-columns: 1fr !important;
   }
 
   /* Chip rows: tighter on small screens */
-  .ad-chip {
+  .adm-chip {
     font-size: 11px;
     padding: 4px 8px;
   }
 }
 
-.ad-label {
+.adm-label {
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--ad-ink-faint);
+  color: var(--adm-ink-faint);
   margin-bottom: 5px;
   display: block;
 }

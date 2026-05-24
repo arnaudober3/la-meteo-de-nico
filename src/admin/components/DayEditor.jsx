@@ -56,7 +56,7 @@ export default function DayEditor({ day }) {
         <FormSection title="Météo">
           <Field label="Condition" style={{ marginBottom: 14 }}>
             <input
-              className="ad-input"
+              className="adm-input"
               value={day.cond}
               onChange={(e) => patchDay(day.id, { cond: e.target.value })}
             />
@@ -67,7 +67,7 @@ export default function DayEditor({ day }) {
               onChange={(v) => patchDay(day.id, { type: v, cond: TYPE_LABEL[v] })}
             />
           </Field>
-          <div className="ad-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+          <div className="adm-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
             <Field label="Matin">
               <TypeChips
                 value={day.am}
@@ -86,7 +86,7 @@ export default function DayEditor({ day }) {
         </FormSection>
 
         <FormSection title="Températures (°C)">
-          <div className="ad-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+          <div className="adm-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
             <Field label="Minimum">
               <NumberStep value={day.min} onChange={(v) => patchDay(day.id, { min: v })} />
             </Field>
@@ -97,7 +97,7 @@ export default function DayEditor({ day }) {
         </FormSection>
 
         <FormSection title="Mesures complémentaires">
-          <div className="ad-grid-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
+          <div className="adm-grid-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
             <Field label="Fiabilité %">
               <NumberStep
                 value={day.reliability ?? 0}
