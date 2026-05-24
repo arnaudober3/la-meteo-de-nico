@@ -1,0 +1,73 @@
+import { useState } from 'react'
+import './styles.css'
+import AdminProvider from './AdminProvider'
+import { useAdmin } from './useAdmin'
+import { T, themeStyle } from './theme'
+import AdminHeader from './components/AdminHeader'
+import SaveBar from './components/SaveBar'
+import DayPicker from './components/DayPicker'
+import DayEditor from './components/DayEditor'
+import AdviceEditor from './components/AdviceEditor'
+
+function AdminLayout() {
+  const { state, save, dirty } = useAdmin()
+  const [selectedId, setSelectedId] = useState(state.days[0].id)
+  const [mobileView, setMobileView] = useState('list')
+
+  const day = selectedId.startsWith('__')
+    ? null
+    : state.days.find((d) => d.id === selectedId) ?? state.days[0]
+
+  const handleSelect = (id) => {
+    setSelectedId(id)
+    setMobileView('edit')
+  }
+
+  return (
+    <div
+      style={{
+        ...themeStyle,
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <AdminHeader
+        title="Éditeur de prévisions"
+        subtitle={`${state.city}, ${state.region}`}
+      >
+        <button
+          type="button"
+          className="ad-btn ghost ad-mobile-back"
+          onClick={() => setMobileView('list')}
+        >
+          ← Retour
+        </button>
+        <SaveBar onSave={save} dirty={dirty} lastUpdate={state.lastUpdate} />
+      </AdminHeader>
+
+      <div
+        className={`ad-layout-grid ad-mobile-${mobileView}`}
+        style={{
+          flex: 1,
+          display: 'grid',
+          gridTemplateColumns: '280px 1fr',
+          minHeight: 0,
+        }}
+      >
+        <DayPicker selectedId={selectedId} onSelect={handleSelect} />
+        <section className="ad-editor-section" style={{ overflow: 'auto', background: T.bg }}>
+          {selectedId === '__advice' ? <AdviceEditor /> : <DayEditor day={day} />}
+        </section>
+      </div>
+    </div>
+  )
+}
+
+export default function AdminPage() {
+  return (
+    <AdminProvider>
+      <AdminLayout />
+    </AdminProvider>
+  )
+}
