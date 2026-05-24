@@ -1,0 +1,85 @@
+.adm-login-root {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.adm-login-card {
+  background: var(--adm-card);
+  border: 1px solid var(--adm-line);
+  border-radius: 16px;
+  padding: 40px 44px 44px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow:
+    0 1px 3px rgba(31, 26, 19, 0.06),
+    0 8px 24px rgba(31, 26, 19, 0.07);
+}
+
+/* ── Header ── */
+.adm-login-header {
+  margin-bottom: 32px;
+}
+
+.adm-login-eyebrow {
+  font-family: var(--adm-mono, 'JetBrains Mono', monospace);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--adm-ink-faint);
+  margin-bottom: 8px;
+}
+
+.adm-login-title {
+  margin: 0;
+  font-family: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--adm-ink);
+  line-height: 1.1;
+}
+
+.adm-login-title-italic {
+  font-style: italic;
+  color: var(--adm-ink-soft);
+}
+
+/* ── Form ── */
+.adm-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.adm-login-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.adm-login-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--adm-accent);
+  padding: 10px 12px;
+  background: color-mix(in oklab, var(--adm-accent) 8%, transparent);
+  border: 1px solid color-mix(in oklab, var(--adm-accent) 20%, transparent);
+  border-radius: 8px;
+}
+
+.adm-login-submit {
+  width: 100%;
+  justify-content: center;
+  margin-top: 4px;
+  padding: 11px 16px;
+  font-size: 14px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .adm-login-card {
+    padding: 28px 24px 32px;
+  }
+}

@@ -31,16 +31,17 @@ export function tempColor(t) {
 }
 
 export const WEATHER_TINT = {
-  sun:     "#fdf0c7",
-  partly:  "#e7e2d6",
-  cloud:   "#e8e4dc",
-  rain:    "#d9e4f0",
-  storm:   "#bcc5d8",
-  drizzle: "#ddeef8",
-  snow:    "#dce8f5",
-  sleet:   "#d0dff0",
-  fog:     "#e0dcd5",
-  hail:    "#c8d8ec",
+  sun:      "#fdf0c7",
+  partly:   "#e7e2d6",
+  cloud:    "#e8e4dc",
+  rain:     "#d9e4f0",
+  downpour: "#c5d8ee",
+  storm:    "#bcc5d8",
+  drizzle:  "#ddeef8",
+  snow:     "#dce8f5",
+  sleet:    "#d0dff0",
+  fog:      "#e0dcd5",
+  hail:     "#c8d8ec",
 }
 
 export const HIFI_WEEK = [
