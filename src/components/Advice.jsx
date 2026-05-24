@@ -30,7 +30,7 @@ export default function Advice() {
           fontSize: 19, lineHeight: 1.35,
           color: HF.ink, letterSpacing: "-.005em",
         }}>
-          Prévoyez une veste aujourd'hui — la masse d'air se réchauffe à partir de samedi avec un beau week-end ensoleillé. Méfiance mardi : orages probables en fin de journée.
+          Brouillard ce jeudi matin, bruine attendue vendredi — mais le week-end s'annonce radieux avec jusqu'à 22° dimanche. Préparez-vous ensuite à un retour du froid : neige dès lundi, neige fondue mardi.
         </div>
       </div>
     </section>
