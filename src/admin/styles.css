@@ -180,6 +180,51 @@
   color: var(--ad-bg);
 }
 
+/* ── Editor section padding ── */
+.ad-editor-section {
+  padding: 32px 40px;
+}
+
+/* ── Back button: desktop hidden, mobile shown ── */
+.ad-mobile-back {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  /* Collapse sidebar/editor into single column */
+  .ad-layout-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* List view: show sidebar, hide editor */
+  .ad-layout-grid.ad-mobile-list aside  { display: flex !important; }
+  .ad-layout-grid.ad-mobile-list .ad-editor-section { display: none !important; }
+
+  /* Edit view: hide sidebar, show editor */
+  .ad-layout-grid.ad-mobile-edit aside  { display: none !important; }
+  .ad-layout-grid.ad-mobile-edit .ad-editor-section { display: block !important; }
+
+  .ad-editor-section {
+    padding: 20px 16px;
+  }
+
+  .ad-mobile-back {
+    display: inline-flex;
+  }
+
+  /* Form grids: stack on mobile */
+  .ad-grid-2,
+  .ad-grid-3 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Chip rows: tighter on small screens */
+  .ad-chip {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+}
+
 .ad-label {
   font-size: 11px;
   font-weight: 500;

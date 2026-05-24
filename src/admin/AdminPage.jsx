@@ -12,10 +12,16 @@ import AdviceEditor from './components/AdviceEditor'
 function AdminLayout() {
   const { state, save, dirty } = useAdmin()
   const [selectedId, setSelectedId] = useState(state.days[0].id)
-  const day =
-    selectedId.startsWith('__')
-      ? null
-      : state.days.find((d) => d.id === selectedId) ?? state.days[0]
+  const [mobileView, setMobileView] = useState('list')
+
+  const day = selectedId.startsWith('__')
+    ? null
+    : state.days.find((d) => d.id === selectedId) ?? state.days[0]
+
+  const handleSelect = (id) => {
+    setSelectedId(id)
+    setMobileView('edit')
+  }
 
   return (
     <div
@@ -30,10 +36,18 @@ function AdminLayout() {
         title="Éditeur de prévisions"
         subtitle={`${state.city}, ${state.region}`}
       >
+        <button
+          type="button"
+          className="ad-btn ghost ad-mobile-back"
+          onClick={() => setMobileView('list')}
+        >
+          ← Retour
+        </button>
         <SaveBar onSave={save} dirty={dirty} lastUpdate={state.lastUpdate} />
       </AdminHeader>
 
       <div
+        className={`ad-layout-grid ad-mobile-${mobileView}`}
         style={{
           flex: 1,
           display: 'grid',
@@ -41,8 +55,8 @@ function AdminLayout() {
           minHeight: 0,
         }}
       >
-        <DayPicker selectedId={selectedId} onSelect={setSelectedId} />
-        <section style={{ padding: '32px 40px', overflow: 'auto', background: T.bg }}>
+        <DayPicker selectedId={selectedId} onSelect={handleSelect} />
+        <section className="ad-editor-section" style={{ overflow: 'auto', background: T.bg }}>
           {selectedId === '__advice' ? <AdviceEditor /> : <DayEditor day={day} />}
         </section>
       </div>

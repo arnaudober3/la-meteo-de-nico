@@ -67,7 +67,7 @@ export default function DayEditor({ day }) {
               onChange={(v) => patchDay(day.id, { type: v, cond: TYPE_LABEL[v] })}
             />
           </Field>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+          <div className="ad-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
             <Field label="Matin">
               <TypeChips
                 value={day.am}
@@ -86,7 +86,7 @@ export default function DayEditor({ day }) {
         </FormSection>
 
         <FormSection title="Températures (°C)">
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+          <div className="ad-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
             <Field label="Minimum">
               <NumberStep value={day.min} onChange={(v) => patchDay(day.id, { min: v })} />
             </Field>
@@ -97,7 +97,7 @@ export default function DayEditor({ day }) {
         </FormSection>
 
         <FormSection title="Mesures complémentaires">
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
+          <div className="ad-grid-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
             <Field label="Fiabilité %">
               <NumberStep
                 value={day.reliability ?? 0}
