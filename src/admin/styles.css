@@ -190,6 +190,15 @@
   display: none;
 }
 
+/* ── Visibility helpers ── */
+.adm-mobile-only {
+  display: none;
+}
+.adm-desktop-only {
+  display: inline;
+}
+
+
 @media (max-width: 720px) {
   /* Collapse sidebar/editor into single column */
   .adm-layout-grid {
@@ -210,6 +219,16 @@
 
   .adm-mobile-back {
     display: inline-flex;
+  }
+
+  .adm-mobile-only {
+    display: block;
+  }
+
+
+
+  .adm-desktop-only {
+    display: none;
   }
 
   /* Form grids: stack on mobile */
