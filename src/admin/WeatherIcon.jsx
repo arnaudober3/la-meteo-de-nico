@@ -1,14 +1,15 @@
 const PALETTE = {
-  sun:     { fill: '#f3c33d', tint: '#fdf0c7', line: '#5a3f10' },
-  partly:  { fill: '#f3c33d', tint: '#e7e2d6', line: '#5a3f10' },
-  cloud:   { fill: '#cfc9bd', tint: '#e8e4dc', line: '#3f3a31' },
-  rain:    { fill: '#7faad6', tint: '#d9e4f0', line: '#1f3b5c' },
-  storm:   { fill: '#5a6b96', tint: '#bcc5d8', line: '#1a2440' },
-  drizzle: { fill: '#8fc0e0', tint: '#ddeef8', line: '#1f4a70' },
-  snow:    { fill: '#a0c0de', tint: '#dce8f5', line: '#2a4870' },
-  sleet:   { fill: '#7a9ab8', tint: '#d0dff0', line: '#1f3a58' },
-  fog:     { fill: '#b0aba0', tint: '#e0dcd5', line: '#3e3b35' },
-  hail:    { fill: '#6090b8', tint: '#c8d8ec', line: '#1e3050' },
+  sun:      { fill: '#f3c33d', tint: '#fdf0c7', line: '#5a3f10' },
+  partly:   { fill: '#f3c33d', tint: '#e7e2d6', line: '#5a3f10' },
+  cloud:    { fill: '#cfc9bd', tint: '#e8e4dc', line: '#3f3a31' },
+  rain:     { fill: '#7faad6', tint: '#d9e4f0', line: '#1f3b5c' },
+  downpour: { fill: '#5a8fc0', tint: '#c5d8ee', line: '#1a3050' },
+  storm:    { fill: '#5a6b96', tint: '#bcc5d8', line: '#1a2440' },
+  drizzle:  { fill: '#8fc0e0', tint: '#ddeef8', line: '#1f4a70' },
+  snow:     { fill: '#a0c0de', tint: '#dce8f5', line: '#2a4870' },
+  sleet:    { fill: '#7a9ab8', tint: '#d0dff0', line: '#1f3a58' },
+  fog:      { fill: '#b0aba0', tint: '#e0dcd5', line: '#3e3b35' },
+  hail:     { fill: '#6090b8', tint: '#c8d8ec', line: '#1e3050' },
 }
 
 // Precipitation cloud: symmetric around x=20, bottom at y=23, top at y≈3
@@ -87,11 +88,43 @@ export default function WeatherIcon({ type, size = 32 }) {
 
       {type === 'rain' && (
         <g strokeLinejoin="round" strokeLinecap="round">
+          {/* Sun upper-left, 4 rays in upper quadrant */}
+          <g stroke={PALETTE.sun.line} strokeWidth={sw}>
+            <circle cx="14" cy="12" r="4.5" fill={PALETTE.sun.fill} />
+            {[-90, -45, 0, 45].map((deg, i) => {
+              const a = (deg * Math.PI) / 180
+              return (
+                <line
+                  key={i}
+                  x1={14 + Math.cos(a) * 7}
+                  y1={12 + Math.sin(a) * 7}
+                  x2={14 + Math.cos(a) * 9.5}
+                  y2={12 + Math.sin(a) * 9.5}
+                />
+              )
+            })}
+          </g>
+          {/* Cloud */}
+          <path
+            stroke={PALETTE.cloud.line}
+            strokeWidth={sw}
+            fill={PALETTE.cloud.fill}
+            d="M 10 30 Q 7 30 7 26 Q 7 21 11 20 Q 12 15 17 15 Q 20 13 23 15 Q 27 15 29 20 Q 33 21 33 26 Q 33 30 30 30 Z"
+          />
+          {/* 3 rain drops */}
+          <line stroke={c.fill} strokeWidth={sw * 1.3} x1="13" y1="32" x2="11" y2="38" />
+          <line stroke={c.fill} strokeWidth={sw * 1.3} x1="20" y1="32" x2="18" y2="38" />
+          <line stroke={c.fill} strokeWidth={sw * 1.3} x1="27" y1="32" x2="25" y2="38" />
+        </g>
+      )}
+
+      {type === 'downpour' && (
+        <g strokeLinejoin="round" strokeLinecap="round">
           <path stroke={PALETTE.cloud.line} strokeWidth={sw} fill={PALETTE.cloud.fill} d={PC} />
-          {/* 3 drops evenly spaced under cloud, x=12/20/28 */}
-          <line stroke={c.fill} strokeWidth={sw * 1.3} x1="12" y1="27" x2="10" y2="34" />
-          <line stroke={c.fill} strokeWidth={sw * 1.3} x1="20" y1="27" x2="18" y2="34" />
-          <line stroke={c.fill} strokeWidth={sw * 1.3} x1="28" y1="27" x2="26" y2="34" />
+          {/* 5 heavy diagonal streaks — denser and longer than 'rain' */}
+          {[10, 15, 20, 25, 30].map((x, i) => (
+            <line key={i} stroke={c.fill} strokeWidth={sw * 1.5} x1={x} y1="27" x2={x - 3} y2="37" />
+          ))}
         </g>
       )}
 
