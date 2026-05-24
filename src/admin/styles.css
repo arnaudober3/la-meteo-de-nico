@@ -1,0 +1,172 @@
+.ad-input,
+.ad-select,
+.ad-textarea {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  color: inherit;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  background: var(--ad-input-bg);
+  border: 1px solid var(--ad-line);
+  border-radius: 8px;
+  padding: 7px 10px;
+  transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
+  outline: none;
+}
+
+.ad-input:hover,
+.ad-select:hover,
+.ad-textarea:hover {
+  border-color: var(--ad-line-strong);
+}
+
+.ad-input:focus,
+.ad-select:focus,
+.ad-textarea:focus {
+  border-color: var(--ad-accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ad-accent) 20%, transparent);
+}
+
+.ad-textarea {
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.5;
+}
+
+.ad-btn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  padding: 9px 16px;
+  border-radius: 8px;
+  transition: background 0.12s, color 0.12s, transform 0.05s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ad-btn:active {
+  transform: translateY(0.5px);
+}
+
+.ad-btn.primary {
+  background: var(--ad-accent);
+  color: #fff;
+}
+
+.ad-btn.primary:hover {
+  filter: brightness(1.07);
+}
+
+.ad-btn.ghost {
+  background: transparent;
+  color: var(--ad-ink-soft);
+  border: 1px solid var(--ad-line);
+}
+
+.ad-btn.ghost:hover {
+  background: var(--ad-card-alt);
+  color: var(--ad-ink);
+}
+
+.ad-btn[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ad-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  background: var(--ad-input-bg);
+  border: 1px solid var(--ad-line);
+  border-radius: 8px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.ad-num input {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 7px 8px;
+  font: inherit;
+  color: inherit;
+  outline: none;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.ad-num input::-webkit-outer-spin-button,
+.ad-num input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.ad-num button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 26px;
+  height: 100%;
+  cursor: pointer;
+  color: var(--ad-ink-soft);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  transition: background 0.1s, color 0.1s;
+}
+
+.ad-num button:hover {
+  background: var(--ad-card-alt);
+  color: var(--ad-ink);
+}
+
+.ad-chip-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.ad-chip {
+  appearance: none;
+  border: 1px solid var(--ad-line);
+  background: var(--ad-input-bg);
+  color: var(--ad-ink-soft);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.12s;
+}
+
+.ad-chip:hover {
+  border-color: var(--ad-line-strong);
+  color: var(--ad-ink);
+}
+
+.ad-chip[aria-pressed='true'] {
+  background: var(--ad-ink);
+  border-color: var(--ad-ink);
+  color: var(--ad-bg);
+}
+
+.ad-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ad-ink-faint);
+  margin-bottom: 5px;
+  display: block;
+}
