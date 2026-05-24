@@ -3,8 +3,8 @@ import { T } from '../theme'
 export default function SaveBar({ onSave, dirty, lastUpdate }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <span style={{ fontFamily: T.mono, fontSize: 11, color: T.inkFaint }}>
-        {dirty ? '● modifications non sauvegardées' : `mis à jour à ${lastUpdate}`}
+      <span style={{ fontFamily: T.mono, fontSize: 11, color: dirty ? T.accent : T.inkFaint }}>
+        {dirty ? '● non publié' : `mis à jour à ${lastUpdate}`}
       </span>
       <button type="button" className="adm-btn primary" onClick={onSave} disabled={!dirty}>
         Publier
