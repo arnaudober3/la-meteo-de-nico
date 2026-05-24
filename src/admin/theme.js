@@ -33,11 +33,16 @@ export const themeStyle = {
   fontFamily: T.sans,
 }
 
-export const TYPES = ['sun', 'partly', 'cloud', 'rain', 'storm']
+export const TYPES = ['sun', 'partly', 'cloud', 'rain', 'drizzle', 'storm', 'snow', 'sleet', 'fog', 'hail']
 export const TYPE_LABEL = {
-  sun: 'Ensoleillé',
-  partly: 'Peu nuageux',
-  cloud: 'Couvert',
-  rain: 'Averses',
-  storm: 'Orageux',
+  sun:     'Ensoleillé',
+  partly:  'Peu nuageux',
+  cloud:   'Couvert',
+  rain:    'Averses',
+  drizzle: 'Bruine',
+  storm:   'Orageux',
+  snow:    'Neige',
+  sleet:   'Neige fondue',
+  fog:     'Brouillard',
+  hail:    'Grêle',
 }
