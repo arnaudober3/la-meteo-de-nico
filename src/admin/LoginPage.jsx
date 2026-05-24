@@ -11,16 +11,25 @@ export default function LoginPage() {
   const [error, setError]   = useState('')
   const [loading, setLoading] = useState(false)
 
+  async function hashPassword(raw) {
+    const encoded = new TextEncoder().encode(raw)
+    const hashBuffer = await crypto.subtle.digest('SHA-256', encoded)
+    return Array.from(new Uint8Array(hashBuffer))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('')
+  }
+
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
     setLoading(true)
 
     try {
+      const passwordHash = await hashPassword(password)
       const res = await fetch('/api/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username, password: passwordHash }),
       })
 
       const data = await res.json()
