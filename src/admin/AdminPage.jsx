@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './styles.css'
 import AdminProvider from './AdminProvider'
 import { useAdmin } from './useAdmin'
@@ -8,11 +9,18 @@ import SaveBar from './components/SaveBar'
 import DayPicker from './components/DayPicker'
 import DayEditor from './components/DayEditor'
 import AdviceEditor from './components/AdviceEditor'
+import { clearToken } from './auth'
 
 function AdminLayout() {
   const { state, save, dirty } = useAdmin()
   const [selectedId, setSelectedId] = useState(state.days[0].id)
   const [mobileView, setMobileView] = useState('list')
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    clearToken()
+    navigate('/admin/login', { replace: true })
+  }
 
   const day = selectedId.startsWith('__')
     ? null
@@ -45,8 +53,17 @@ function AdminLayout() {
             ← Retour
           </button>
         )}
-        <div style={{ marginLeft: 'auto' }}>
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
           <SaveBar onSave={save} dirty={dirty} lastUpdate={state.lastUpdate} />
+          <button
+            type="button"
+            className="adm-btn ghost"
+            onClick={handleLogout}
+            title="Se déconnecter"
+            style={{ fontSize: 13, padding: '7px 12px' }}
+          >
+            Déconnexion
+          </button>
         </div>
       </AdminHeader>
 
