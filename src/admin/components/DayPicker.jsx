@@ -133,9 +133,14 @@ export default function DayPicker({ selectedId, onSelect }) {
                 whiteSpace: 'nowrap',
               }}
             >
-              <span style={{ color: T.cool }}>{d.min}°</span>
-              <span style={{ color: T.inkFaint }}>/</span>
-              <span style={{ color: T.accent, fontWeight: 600 }}>{d.max}°</span>
+              {d.min === 0 && d.max === 0
+                ? <span style={{ color: T.inkFaint }}>— / —</span>
+                : <>
+                    <span style={{ color: T.cool }}>{d.min}°</span>
+                    <span style={{ color: T.inkFaint }}>/</span>
+                    <span style={{ color: T.accent, fontWeight: 600 }}>{d.max}°</span>
+                  </>
+              }
             </div>
           </button>
         )

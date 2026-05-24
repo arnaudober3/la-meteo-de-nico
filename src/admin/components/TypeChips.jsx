@@ -16,7 +16,7 @@ export default function TypeChips({ value, onChange, size = 'md' }) {
           style={{ padding: `${px}px ${pxX}px` }}
         >
           <WeatherIcon type={t} size={size === 'sm' ? 14 : 16} />
-          {size !== 'sm' && <span>{TYPE_LABEL[t]}</span>}
+          <span style={{ fontSize: size === 'sm' ? 11 : undefined }}>{TYPE_LABEL[t]}</span>
         </button>
       ))}
     </div>

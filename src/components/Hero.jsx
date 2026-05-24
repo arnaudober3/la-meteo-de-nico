@@ -2,6 +2,8 @@ import { HF, WEATHER_TINT, tempColor } from '../theme'
 import WeatherIcon from './WeatherIcon'
 
 export default function Hero({ day }) {
+  const empty = !day.cond
+
   return (
     <section className="smn-hero" style={{
       position: "relative",
@@ -29,113 +31,145 @@ export default function Hero({ day }) {
             <span>jeudi 15 mai</span>
           </div>
 
-          <div className="smn-hero-headline" style={{
-            fontFamily: "'Instrument Serif', serif",
-            fontSize: 72, lineHeight: .92, fontWeight: 400,
-            letterSpacing: "-0.02em", color: HF.ink, marginBottom: 4,
-          }}>
-            {day.cond}
-          </div>
+          {empty ? (
+            <div style={{ paddingTop: 8, paddingBottom: 4 }}>
+              <div style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: 11, letterSpacing: ".18em", textTransform: "uppercase",
+                color: HF.inkFaint,
+              }}>
+                Prévision à venir
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="smn-hero-headline" style={{
+                fontFamily: "'Instrument Serif', serif",
+                fontSize: 72, lineHeight: .92, fontWeight: 400,
+                letterSpacing: "-0.02em", color: HF.ink, marginBottom: 4,
+              }}>
+                {day.cond}
+              </div>
 
-          <div style={{ display: "flex", alignItems: "baseline", gap: 14, marginTop: 8, whiteSpace: "nowrap" }}>
-            <span className="smn-hero-max" style={{
-              fontFamily: "'Instrument Serif', serif",
-              fontStyle: "italic", fontSize: 68, lineHeight: 1,
-              color: tempColor(day.max), letterSpacing: "-0.03em",
-            }}>{day.max}°</span>
-            <span className="smn-hero-min" style={{
-              fontFamily: "'Instrument Serif', serif",
-              fontSize: 30, color: HF.inkFaint, fontStyle: "italic",
-            }}>/ {day.min}°</span>
-          </div>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 14, marginTop: 8, whiteSpace: "nowrap" }}>
+                <span className="smn-hero-max" style={{
+                  fontFamily: "'Instrument Serif', serif",
+                  fontStyle: "italic", fontSize: 68, lineHeight: 1,
+                  color: tempColor(day.max), letterSpacing: "-0.03em",
+                }}>{day.max}°</span>
+                <span className="smn-hero-min" style={{
+                  fontFamily: "'Instrument Serif', serif",
+                  fontSize: 30, color: HF.inkFaint, fontStyle: "italic",
+                }}>/ {day.min}°</span>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="smn-hero-icon" style={{
           width: 110, height: 110, borderRadius: "50%",
-          background: `radial-gradient(circle at 35% 30%, ${WEATHER_TINT[day.type]} 0%, ${WEATHER_TINT[day.type]}00 70%)`,
+          background: empty
+            ? HF.paperDeep
+            : `radial-gradient(circle at 35% 30%, ${WEATHER_TINT[day.type]} 0%, ${WEATHER_TINT[day.type]}00 70%)`,
           display: "grid", placeItems: "center",
           marginTop: 6,
         }}>
-          <WeatherIcon type={day.type} size={86} />
+          {empty
+            ? <svg width={86} height={86} viewBox="0 0 40 40" fill="none">
+                <path
+                  d="M 8 27 Q 5 27 5 23 Q 5 17 9 15 Q 10 10 16 10 Q 20 7 24 10 Q 30 10 31 15 Q 35 17 35 23 Q 35 27 32 27 Z"
+                  stroke={HF.inkFaint}
+                  strokeWidth={1.4}
+                  strokeDasharray="3 2.5"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+              </svg>
+            : <WeatherIcon type={day.type} size={86} />
+          }
         </div>
       </div>
 
-      <div style={{ position: "relative", marginTop: 22 }}>
-        <div style={{
-          display: "flex", justifyContent: "space-between",
-          fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
-          letterSpacing: ".14em", color: HF.inkFaint, marginBottom: 8,
-          textTransform: "uppercase", whiteSpace: "nowrap", gap: 12,
-        }}>
-          <span>Min · matin</span>
-          <span>Max · après-midi</span>
-        </div>
-        <div style={{
-          height: 8, borderRadius: 999, position: "relative",
-          background: `linear-gradient(to right, ${tempColor(day.min)}, ${tempColor((day.min + day.max) / 2)}, ${tempColor(day.max)})`,
-        }}>
-          <div style={{
-            position: "absolute", left: 0, top: -3, width: 14, height: 14, borderRadius: "50%",
-            background: "#fff", border: `2px solid ${tempColor(day.min)}`,
-          }} />
-          <div style={{
-            position: "absolute", right: 0, top: -3, width: 14, height: 14, borderRadius: "50%",
-            background: "#fff", border: `2px solid ${tempColor(day.max)}`,
-          }} />
-        </div>
-      </div>
-
-      <div className="smn-hero-split" style={{
-        marginTop: 22,
-        display: "grid",
-        gridTemplateColumns: "1fr 1px 1fr",
-      }}>
-        {[
-          { lbl: "Matin",      type: day.am, sub: "06:00 — 12:00" },
-          null,
-          { lbl: "Après-midi", type: day.pm, sub: "12:00 — 19:00" },
-        ].map((p, i) => {
-          if (!p) return <div key={i} className="smn-hero-split-divider" style={{ background: HF.hairline, alignSelf: "stretch" }} />
-          return (
-            <div key={i} className="smn-hero-split-cell" style={{ display: "flex", alignItems: "center", gap: 16, padding: "0 18px" }}>
-              <WeatherIcon type={p.type} size={38} />
-              <div>
-                <div style={{
-                  fontFamily: "'Instrument Serif', serif",
-                  fontSize: 22, color: HF.ink, lineHeight: 1,
-                }}>{p.lbl}</div>
-                <div style={{
-                  fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
-                  color: HF.inkFaint, marginTop: 6, letterSpacing: ".05em",
-                }}>{p.sub}</div>
-              </div>
+      {!empty && (
+        <>
+          <div style={{ position: "relative", marginTop: 22 }}>
+            <div style={{
+              display: "flex", justifyContent: "space-between",
+              fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+              letterSpacing: ".14em", color: HF.inkFaint, marginBottom: 8,
+              textTransform: "uppercase", whiteSpace: "nowrap", gap: 12,
+            }}>
+              <span>Min · matin</span>
+              <span>Max · après-midi</span>
             </div>
-          )
-        })}
-      </div>
+            <div style={{
+              height: 8, borderRadius: 999, position: "relative",
+              background: `linear-gradient(to right, ${tempColor(day.min)}, ${tempColor((day.min + day.max) / 2)}, ${tempColor(day.max)})`,
+            }}>
+              <div style={{
+                position: "absolute", left: 0, top: -3, width: 14, height: 14, borderRadius: "50%",
+                background: "#fff", border: `2px solid ${tempColor(day.min)}`,
+              }} />
+              <div style={{
+                position: "absolute", right: 0, top: -3, width: 14, height: 14, borderRadius: "50%",
+                background: "#fff", border: `2px solid ${tempColor(day.max)}`,
+              }} />
+            </div>
+          </div>
 
-      <div className="smn-hero-stats" style={{
-        marginTop: 18,
-        paddingTop: 16,
-        borderTop: `1px solid ${HF.hairline}`,
-        display: "flex", gap: 28, flexWrap: "wrap",
-        fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
-        color: HF.inkSoft, letterSpacing: ".04em",
-      }}>
-        {day.reliability != null && (
-          <span>
-            <span style={{ color: HF.inkFaint }}>Fiabilité</span>
-            {'  '}
-            <span style={{
-              color: day.reliability >= 80 ? '#4a9e6b'
-                   : day.reliability >= 60 ? '#c48a2a'
-                   : '#c0442a',
-            }}>{day.reliability}%</span>
-          </span>
-        )}
-        <span><span style={{ color: HF.inkFaint }}>Précipitations</span>  {day.pop}%</span>
-        <span><span style={{ color: HF.inkFaint }}>Vent</span>  {day.wind} km/h NO</span>
-      </div>
+          <div className="smn-hero-split" style={{
+            marginTop: 22,
+            display: "grid",
+            gridTemplateColumns: "1fr 1px 1fr",
+          }}>
+            {[
+              { lbl: "Matin",      type: day.am, sub: "06:00 — 12:00" },
+              null,
+              { lbl: "Après-midi", type: day.pm, sub: "12:00 — 19:00" },
+            ].map((p, i) => {
+              if (!p) return <div key={i} className="smn-hero-split-divider" style={{ background: HF.hairline, alignSelf: "stretch" }} />
+              return (
+                <div key={i} className="smn-hero-split-cell" style={{ display: "flex", alignItems: "center", gap: 16, padding: "0 18px" }}>
+                  <WeatherIcon type={p.type} size={38} />
+                  <div>
+                    <div style={{
+                      fontFamily: "'Instrument Serif', serif",
+                      fontSize: 22, color: HF.ink, lineHeight: 1,
+                    }}>{p.lbl}</div>
+                    <div style={{
+                      fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+                      color: HF.inkFaint, marginTop: 6, letterSpacing: ".05em",
+                    }}>{p.sub}</div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          <div className="smn-hero-stats" style={{
+            marginTop: 18,
+            paddingTop: 16,
+            borderTop: `1px solid ${HF.hairline}`,
+            display: "flex", gap: 28, flexWrap: "wrap",
+            fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+            color: HF.inkSoft, letterSpacing: ".04em",
+          }}>
+            {day.reliability != null && (
+              <span>
+                <span style={{ color: HF.inkFaint }}>Fiabilité</span>
+                {'  '}
+                <span style={{
+                  color: day.reliability >= 80 ? '#4a9e6b'
+                       : day.reliability >= 60 ? '#c48a2a'
+                       : '#c0442a',
+                }}>{day.reliability}%</span>
+              </span>
+            )}
+            <span><span style={{ color: HF.inkFaint }}>Précipitations</span>  {day.pop}%</span>
+            <span><span style={{ color: HF.inkFaint }}>Vent</span>  {day.wind} km/h NO</span>
+          </div>
+        </>
+      )}
     </section>
   )
 }

@@ -11,7 +11,9 @@ const PALETTE = {
   hail:    { fill: '#6090b8', tint: '#c8d8ec', line: '#1e3050' },
 }
 
-const CLOUD = 'M11 23 q-5.5 0 -5.5 -5 q0 -4.5 4 -5 q1 -5 7 -5 q6 0 7 5 q5 0.5 5 5 q0 5 -5 5 z'
+// Precipitation cloud: symmetric around x=20, bottom at y=23, top at y≈3
+// Left x=8→32 right, margins 5px each side
+const PC = 'M 8 23 Q 5 23 5 19 Q 5 13 9 11 Q 10 6 16 6 Q 20 3 24 6 Q 30 6 31 11 Q 35 13 35 19 Q 35 23 32 23 Z'
 
 export default function WeatherIcon({ type, size = 32 }) {
   const c = PALETTE[type]
@@ -45,73 +47,84 @@ export default function WeatherIcon({ type, size = 32 }) {
       )}
 
       {type === 'partly' && (
-        <g stroke={c.line} strokeWidth={sw} strokeLinejoin="round" strokeLinecap="round">
-          <circle cx="14" cy="13" r="5" fill={PALETTE.sun.fill} />
-          {[-90, -45, 0, 45].map((deg, i) => {
-            const a = (deg * Math.PI) / 180
-            return (
-              <line
-                key={i}
-                x1={14 + Math.cos(a) * 7.5}
-                y1={13 + Math.sin(a) * 7.5}
-                x2={14 + Math.cos(a) * 10.5}
-                y2={13 + Math.sin(a) * 10.5}
-              />
-            )
-          })}
+        <g strokeLinejoin="round" strokeLinecap="round">
+          {/* Sun upper-left */}
+          <g stroke={c.line} strokeWidth={sw}>
+            <circle cx="14" cy="13" r="5" fill={PALETTE.sun.fill} />
+            {[-90, -45, 0, 45].map((deg, i) => {
+              const a = (deg * Math.PI) / 180
+              return (
+                <line
+                  key={i}
+                  x1={14 + Math.cos(a) * 7.5}
+                  y1={13 + Math.sin(a) * 7.5}
+                  x2={14 + Math.cos(a) * 10.5}
+                  y2={13 + Math.sin(a) * 10.5}
+                />
+              )
+            })}
+          </g>
+          {/* Cloud lower, symmetric around x=20 */}
           <path
+            stroke={PALETTE.cloud.line}
+            strokeWidth={sw}
             fill={PALETTE.cloud.fill}
-            d="M12 30 q-5 0 -5 -5 q0 -4 4 -4.5 q1 -4.5 7 -4.5 q6 0 7 4.5 q5 0 5 4.5 q0 5 -5 5 z"
+            d="M 10 30 Q 7 30 7 26 Q 7 21 11 20 Q 12 15 17 15 Q 20 13 23 15 Q 27 15 29 20 Q 33 21 33 26 Q 33 30 30 30 Z"
           />
         </g>
       )}
 
       {type === 'cloud' && (
+        /* Standalone cloud: same proportions, vertically centered (bottom y=27) */
         <path
           stroke={c.line}
           strokeWidth={sw}
           strokeLinejoin="round"
           fill={c.fill}
-          d="M11 29 q-5.5 0 -5.5 -5 q0 -4.5 4 -5 q1 -5 7 -5 q6 0 7 5 q5 0.5 5 5 q0 5 -5 5 z"
+          d="M 8 27 Q 5 27 5 23 Q 5 17 9 15 Q 10 10 16 10 Q 20 7 24 10 Q 30 10 31 15 Q 35 17 35 23 Q 35 27 32 27 Z"
         />
       )}
 
       {type === 'rain' && (
         <g strokeLinejoin="round" strokeLinecap="round">
-          <path stroke={PALETTE.cloud.line} strokeWidth={sw} fill={PALETTE.cloud.fill} d={CLOUD} />
-          <line stroke={c.fill} strokeWidth={sw * 1.3} x1="13" y1="28" x2="11" y2="34" />
-          <line stroke={c.fill} strokeWidth={sw * 1.3} x1="20" y1="28" x2="18" y2="34" />
-          <line stroke={c.fill} strokeWidth={sw * 1.3} x1="27" y1="28" x2="25" y2="34" />
+          <path stroke={PALETTE.cloud.line} strokeWidth={sw} fill={PALETTE.cloud.fill} d={PC} />
+          {/* 3 drops evenly spaced under cloud, x=12/20/28 */}
+          <line stroke={c.fill} strokeWidth={sw * 1.3} x1="12" y1="27" x2="10" y2="34" />
+          <line stroke={c.fill} strokeWidth={sw * 1.3} x1="20" y1="27" x2="18" y2="34" />
+          <line stroke={c.fill} strokeWidth={sw * 1.3} x1="28" y1="27" x2="26" y2="34" />
         </g>
       )}
 
       {type === 'storm' && (
         <g strokeLinejoin="round" strokeLinecap="round">
-          <path stroke={PALETTE.cloud.line} strokeWidth={sw} fill={PALETTE.cloud.fill} d={CLOUD} />
+          <path stroke={PALETTE.cloud.line} strokeWidth={sw} fill={PALETTE.cloud.fill} d={PC} />
+          {/* Lightning bolt centered around x=20 */}
           <path
             stroke={c.line}
             strokeWidth={sw * 0.9}
             fill={PALETTE.sun.fill}
-            d="M20 26 L15 35 L19 34 L16 39 L26 28 L22 29 z"
+            d="M 21 25 L 16 34 L 20 33 L 17 39 L 27 27 L 23 28 Z"
           />
         </g>
       )}
 
       {type === 'drizzle' && (
         <g strokeLinejoin="round" strokeLinecap="round">
-          <path stroke={PALETTE.cloud.line} strokeWidth={sw} fill={PALETTE.cloud.fill} d={CLOUD} />
+          <path stroke={PALETTE.cloud.line} strokeWidth={sw} fill={PALETTE.cloud.fill} d={PC} />
+          {/* 5 short thin vertical drops spread across cloud width */}
           {[10, 15, 20, 25, 30].map((x, i) => (
-            <line key={i} stroke={c.fill} strokeWidth={sw * 0.85} x1={x} y1="27" x2={x} y2="31" />
+            <line key={i} stroke={c.fill} strokeWidth={sw * 0.85} x1={x} y1="26" x2={x} y2="30" />
           ))}
         </g>
       )}
 
       {type === 'snow' && (
         <g strokeLinejoin="round" strokeLinecap="round">
-          <path stroke={PALETTE.cloud.line} strokeWidth={sw} fill={PALETTE.cloud.fill} d={CLOUD} />
+          <path stroke={PALETTE.cloud.line} strokeWidth={sw} fill={PALETTE.cloud.fill} d={PC} />
+          {/* 3 six-arm snowflakes at x=12/20/28, cy=31 */}
           {[12, 20, 28].map((cx, i) => (
             <g key={i} stroke={c.fill} strokeWidth={sw * 1.1} strokeLinecap="round">
-              <line x1={cx - 3}   y1="31"   x2={cx + 3}   y2="31" />
+              <line x1={cx - 3}   y1="31"   x2={cx + 3}   y2="31"   />
               <line x1={cx - 1.5} y1="28.4" x2={cx + 1.5} y2="33.6" />
               <line x1={cx + 1.5} y1="28.4" x2={cx - 1.5} y2="33.6" />
             </g>
@@ -121,11 +134,12 @@ export default function WeatherIcon({ type, size = 32 }) {
 
       {type === 'sleet' && (
         <g strokeLinejoin="round" strokeLinecap="round">
-          <path stroke={PALETTE.cloud.line} strokeWidth={sw} fill={PALETTE.cloud.fill} d={CLOUD} />
-          <line stroke={PALETTE.rain.fill} strokeWidth={sw * 1.3} x1="13" y1="27" x2="11" y2="33" />
+          <path stroke={PALETTE.cloud.line} strokeWidth={sw} fill={PALETTE.cloud.fill} d={PC} />
+          {/* 2 rain drops left + 1 snowflake right */}
+          <line stroke={PALETTE.rain.fill} strokeWidth={sw * 1.3} x1="12" y1="27" x2="10" y2="33" />
           <line stroke={PALETTE.rain.fill} strokeWidth={sw * 1.3} x1="20" y1="27" x2="18" y2="33" />
           <g stroke={c.fill} strokeWidth={sw * 1.1} strokeLinecap="round">
-            <line x1="25"  y1="31"   x2="31"  y2="31" />
+            <line x1="25"  y1="31"   x2="31"  y2="31"   />
             <line x1="26.5" y1="28.4" x2="29.5" y2="33.6" />
             <line x1="29.5" y1="28.4" x2="26.5" y2="33.6" />
           </g>
@@ -133,20 +147,22 @@ export default function WeatherIcon({ type, size = 32 }) {
       )}
 
       {type === 'fog' && (
+        /* 4 horizontal bands, evenly spaced across full viewBox */
         <g stroke={c.fill} strokeLinecap="round">
-          <line strokeWidth={sw * 2.2} x1="5"  y1="13" x2="35" y2="13" />
-          <line strokeWidth={sw * 2.2} strokeOpacity="0.65" x1="9"  y1="20" x2="31" y2="20" />
-          <line strokeWidth={sw * 2.2} strokeOpacity="0.85" x1="5"  y1="27" x2="35" y2="27" />
-          <line strokeWidth={sw * 2.2} strokeOpacity="0.45" x1="9"  y1="34" x2="31" y2="34" />
+          <line strokeWidth={sw * 2.2}                     x1="5"  y1="11" x2="35" y2="11" />
+          <line strokeWidth={sw * 2.2} strokeOpacity="0.6" x1="9"  y1="19" x2="31" y2="19" />
+          <line strokeWidth={sw * 2.2} strokeOpacity="0.85" x1="5" y1="27" x2="35" y2="27" />
+          <line strokeWidth={sw * 2.2} strokeOpacity="0.45" x1="9" y1="35" x2="31" y2="35" />
         </g>
       )}
 
       {type === 'hail' && (
         <g strokeLinejoin="round" strokeLinecap="round">
-          <path stroke={PALETTE.cloud.line} strokeWidth={sw} fill={PALETTE.cloud.fill} d={CLOUD} />
-          <circle fill={c.fill} stroke={c.line} strokeWidth={sw * 0.7} cx="13" cy="31" r="2.5" />
-          <circle fill={c.fill} stroke={c.line} strokeWidth={sw * 0.7} cx="21" cy="30" r="2.5" />
-          <circle fill={c.fill} stroke={c.line} strokeWidth={sw * 0.7} cx="29" cy="31" r="2.5" />
+          <path stroke={PALETTE.cloud.line} strokeWidth={sw} fill={PALETTE.cloud.fill} d={PC} />
+          {/* 3 hailstone circles at x=12/20/28, cy=31 */}
+          <circle fill={c.fill} stroke={c.line} strokeWidth={sw * 0.7} cx="12" cy="31" r="2.5" />
+          <circle fill={c.fill} stroke={c.line} strokeWidth={sw * 0.7} cx="20" cy="31" r="2.5" />
+          <circle fill={c.fill} stroke={c.line} strokeWidth={sw * 0.7} cx="28" cy="31" r="2.5" />
         </g>
       )}
     </svg>

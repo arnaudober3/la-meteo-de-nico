@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { HF, HIFI_WEEK } from './theme'
 import Hero from './components/Hero'
 import RangeList from './components/RangeList'
@@ -61,10 +60,7 @@ function App() {
       }}>
         <span>Source · Météo-France</span>
         <span>
-          Site Météo Nicolas · 2026 ·{' '}
-          <Link to="/admin" style={{ color: 'inherit', textDecoration: 'underline' }}>
-            Admin
-          </Link>
+          Site Météo Nicolas · 2026
         </span>
       </footer>
     </main>

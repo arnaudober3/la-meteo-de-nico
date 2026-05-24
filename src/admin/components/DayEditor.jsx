@@ -52,26 +52,6 @@ export default function DayEditor({ day }) {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-        <FormSection title="Identifiants">
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-            <Field label="Jour (3 lettres)">
-              <input
-                className="ad-input"
-                value={day.day}
-                maxLength={3}
-                onChange={(e) => patchDay(day.id, { day: e.target.value.toUpperCase() })}
-              />
-            </Field>
-            <Field label="Date">
-              <NumberStep
-                value={day.date}
-                min={1}
-                max={31}
-                onChange={(v) => patchDay(day.id, { date: v })}
-              />
-            </Field>
-          </div>
-        </FormSection>
 
         <FormSection title="Météo">
           <Field label="Condition" style={{ marginBottom: 14 }}>
@@ -81,7 +61,7 @@ export default function DayEditor({ day }) {
               onChange={(e) => patchDay(day.id, { cond: e.target.value })}
             />
           </Field>
-          <Field label="Type" style={{ marginBottom: 14 }}>
+          <Field label="Vue d'ensemble" style={{ marginBottom: 14 }}>
             <TypeChips
               value={day.type}
               onChange={(v) => patchDay(day.id, { type: v, cond: TYPE_LABEL[v] })}
@@ -118,6 +98,14 @@ export default function DayEditor({ day }) {
 
         <FormSection title="Mesures complémentaires">
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
+            <Field label="Fiabilité %">
+              <NumberStep
+                value={day.reliability ?? 0}
+                min={0}
+                max={100}
+                onChange={(v) => patchDay(day.id, { reliability: v })}
+              />
+            </Field>
             <Field label="Vent (km/h)">
               <NumberStep
                 value={day.wind ?? 0}
@@ -132,14 +120,6 @@ export default function DayEditor({ day }) {
                 min={0}
                 max={100}
                 onChange={(v) => patchDay(day.id, { pop: v })}
-              />
-            </Field>
-            <Field label="Fiabilité %">
-              <NumberStep
-                value={day.reliability ?? 80}
-                min={0}
-                max={100}
-                onChange={(v) => patchDay(day.id, { reliability: v })}
               />
             </Field>
           </div>

@@ -50,5 +50,5 @@ export const HIFI_WEEK = [
   { day: "DIM", date: 18, label: "dimanche",      cond: "Peu nuageux",   type: "partly",  min: 10, max: 22, am: "sun",    pm: "partly",  wind: 10, pop: 5,  reliability: 65 },
   { day: "LUN", date: 19, label: "lundi",         cond: "Neige",         type: "snow",    min: -1, max: 4,  am: "snow",   pm: "snow",    wind: 18, pop: 75, reliability: 54 },
   { day: "MAR", date: 20, label: "mardi",         cond: "Neige fondue",  type: "sleet",   min: 1,  max: 6,  am: "snow",   pm: "sleet",   wind: 14, pop: 80, reliability: 42 },
-  { day: "MER", date: 21, label: "mercredi",      cond: "Grêle",         type: "hail",    min: 5,  max: 11, am: "storm",  pm: "hail",    wind: 26, pop: 85, reliability: 35 },
+  { day: "MER", date: 21, label: "mercredi",      cond: "",              type: "sun",     min: 0,  max: 0,  am: "sun",    pm: "sun",     wind: 0,  pop: 0,  reliability: null },
 ]

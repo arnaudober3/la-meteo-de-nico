@@ -1,5 +1,4 @@
 .ad-input,
-.ad-select,
 .ad-textarea {
   appearance: none;
   -webkit-appearance: none;
@@ -16,6 +15,26 @@
   outline: none;
 }
 
+.ad-select {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  color: inherit;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  background: var(--ad-input-bg);
+  border: 1px solid var(--ad-line);
+  border-radius: 8px;
+  padding: 7px 32px 7px 10px;
+  transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
+  outline: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b6660' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
 .ad-input:hover,
 .ad-select:hover,
 .ad-textarea:hover {
@@ -24,7 +43,7 @@
 
 .ad-input:focus,
 .ad-select:focus,
-.ad-textarea:focus {
+.ad-textarea:focus  {
   border-color: var(--ad-accent);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--ad-accent) 20%, transparent);
 }
