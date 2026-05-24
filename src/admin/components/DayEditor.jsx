@@ -118,14 +118,6 @@ export default function DayEditor({ day }) {
 
         <FormSection title="Mesures complémentaires">
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
-            <Field label="Humidité %">
-              <NumberStep
-                value={day.hum ?? 0}
-                min={0}
-                max={100}
-                onChange={(v) => patchDay(day.id, { hum: v })}
-              />
-            </Field>
             <Field label="Vent (km/h)">
               <NumberStep
                 value={day.wind ?? 0}
@@ -140,6 +132,14 @@ export default function DayEditor({ day }) {
                 min={0}
                 max={100}
                 onChange={(v) => patchDay(day.id, { pop: v })}
+              />
+            </Field>
+            <Field label="Fiabilité %">
+              <NumberStep
+                value={day.reliability ?? 80}
+                min={0}
+                max={100}
+                onChange={(v) => patchDay(day.id, { reliability: v })}
               />
             </Field>
           </div>

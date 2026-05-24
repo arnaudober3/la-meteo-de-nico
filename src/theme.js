@@ -39,11 +39,11 @@ export const WEATHER_TINT = {
 }
 
 export const HIFI_WEEK = [
-  { day: "JEU", date: 15, label: "aujourd'hui",   cond: "Averses",     type: "rain",   min: 6,  max: 12, am: "cloud",  pm: "rain",   hum: 78, wind: 18, pop: 70 },
-  { day: "VEN", date: 16, label: "demain",        cond: "Peu nuageux", type: "partly", min: 7,  max: 16, am: "partly", pm: "partly" },
-  { day: "SAM", date: 17, label: "samedi",        cond: "Ensoleillé",  type: "sun",    min: 9,  max: 19, am: "sun",    pm: "sun"    },
-  { day: "DIM", date: 18, label: "dimanche",      cond: "Ensoleillé",  type: "sun",    min: 10, max: 22, am: "sun",    pm: "partly" },
-  { day: "LUN", date: 19, label: "lundi",         cond: "Peu nuageux", type: "partly", min: 11, max: 21, am: "partly", pm: "partly" },
-  { day: "MAR", date: 20, label: "mardi",         cond: "Orageux",     type: "storm",  min: 13, max: 20, am: "cloud",  pm: "storm"  },
-  { day: "MER", date: 21, label: "mercredi",      cond: "Averses",     type: "rain",   min: 9,  max: 16, am: "rain",   pm: "cloud"  },
+  { day: "JEU", date: 15, label: "aujourd'hui",   cond: "Averses",     type: "rain",   min: 6,  max: 12, am: "cloud",  pm: "rain",   wind: 18, pop: 70, reliability: 92 },
+  { day: "VEN", date: 16, label: "demain",        cond: "Peu nuageux", type: "partly", min: 7,  max: 16, am: "partly", pm: "partly", wind: 12, pop: 20, reliability: 85 },
+  { day: "SAM", date: 17, label: "samedi",        cond: "Ensoleillé",  type: "sun",    min: 9,  max: 19, am: "sun",    pm: "sun",    wind: 8,  pop: 5,  reliability: 75 },
+  { day: "DIM", date: 18, label: "dimanche",      cond: "Ensoleillé",  type: "sun",    min: 10, max: 22, am: "sun",    pm: "partly", wind: 10, pop: 5,  reliability: 65 },
+  { day: "LUN", date: 19, label: "lundi",         cond: "Peu nuageux", type: "partly", min: 11, max: 21, am: "partly", pm: "partly", wind: 14, pop: 10, reliability: 54 },
+  { day: "MAR", date: 20, label: "mardi",         cond: "Orageux",     type: "storm",  min: 13, max: 20, am: "cloud",  pm: "storm",  wind: 22, pop: 80, reliability: 42 },
+  { day: "MER", date: 21, label: "mercredi",      cond: "Averses",     type: "rain",   min: 9,  max: 16, am: "rain",   pm: "cloud",  wind: 16, pop: 60, reliability: 35 },
 ]

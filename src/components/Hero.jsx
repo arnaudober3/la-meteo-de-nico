@@ -114,7 +114,7 @@ export default function Hero({ day }) {
         })}
       </div>
 
-      <div style={{
+      <div className="smn-hero-stats" style={{
         marginTop: 18,
         paddingTop: 16,
         borderTop: `1px solid ${HF.hairline}`,
@@ -122,8 +122,18 @@ export default function Hero({ day }) {
         fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
         color: HF.inkSoft, letterSpacing: ".04em",
       }}>
+        {day.reliability != null && (
+          <span>
+            <span style={{ color: HF.inkFaint }}>Fiabilité</span>
+            {'  '}
+            <span style={{
+              color: day.reliability >= 80 ? '#4a9e6b'
+                   : day.reliability >= 60 ? '#c48a2a'
+                   : '#c0442a',
+            }}>{day.reliability}%</span>
+          </span>
+        )}
         <span><span style={{ color: HF.inkFaint }}>Précipitations</span>  {day.pop}%</span>
-        <span><span style={{ color: HF.inkFaint }}>Humidité</span>  {day.hum}%</span>
         <span><span style={{ color: HF.inkFaint }}>Vent</span>  {day.wind} km/h NO</span>
       </div>
     </section>

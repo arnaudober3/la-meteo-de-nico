@@ -40,6 +40,10 @@ body {
   }
 }
 
+.smn-range-rel-mobile {
+  display: none;
+}
+
 @media (max-width: 720px) {
   .smn-main {
     padding: 20px 16px 56px !important;
@@ -104,6 +108,13 @@ body {
   }
   .smn-range-condition {
     display: none !important;
+  }
+  .smn-range-rel-mobile {
+    display: block !important;
+  }
+  .smn-hero-stats {
+    flex-direction: column !important;
+    gap: 10px !important;
   }
   .smn-range-head > span:last-child {
     white-space: nowrap;

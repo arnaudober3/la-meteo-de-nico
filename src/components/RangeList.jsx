@@ -84,16 +84,36 @@ export default function RangeList({ days }) {
                   fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
                   color: HF.inkFaint, marginTop: 4, letterSpacing: ".06em",
                 }}>{String(d.date).padStart(2, "0")} MAI</div>
+                {d.reliability != null && (
+                  <div className="smn-range-rel-mobile" style={{
+                    fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+                    letterSpacing: ".08em", marginTop: 5,
+                    color: d.reliability >= 80 ? '#4a9e6b'
+                         : d.reliability >= 60 ? '#c48a2a'
+                         : '#c0442a',
+                  }}>{d.reliability}%</div>
+                )}
               </div>
 
               <div style={{ display: "flex", justifyContent: "center" }}>
                 <WeatherIcon type={d.type} size={28} />
               </div>
 
-              <div className="smn-range-condition" style={{
-                fontFamily: "'Instrument Serif', serif",
-                fontSize: 18, color: HF.ink, lineHeight: 1.2,
-              }}>{d.cond}</div>
+              <div className="smn-range-condition">
+                <div style={{
+                  fontFamily: "'Instrument Serif', serif",
+                  fontSize: 18, color: HF.ink, lineHeight: 1.2,
+                }}>{d.cond}</div>
+                {d.reliability != null && (
+                  <div style={{
+                    fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+                    letterSpacing: ".1em", marginTop: 4,
+                    color: d.reliability >= 80 ? '#4a9e6b'
+                         : d.reliability >= 60 ? '#c48a2a'
+                         : '#c0442a',
+                  }}>{d.reliability}% fiable</div>
+                )}
+              </div>
 
               <div style={{ position: "relative", height: 10, marginRight: 12 }}>
                 <div style={{
