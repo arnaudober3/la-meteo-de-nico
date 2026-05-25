@@ -23,3 +23,5 @@ dist-ssr
 *.sln
 *.sw?
 encrypt.js
+.dev.vars
+.wrangler

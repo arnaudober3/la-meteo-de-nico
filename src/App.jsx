@@ -1,11 +1,45 @@
-import { HF, HIFI_WEEK } from './theme'
+import { useEffect, useState } from 'react'
+import { HF } from './theme'
+import { checkAuth } from './admin/auth'
 import Hero from './components/Hero'
 import RangeList from './components/RangeList'
 import Advice from './components/Advice'
 
+function formatDate(iso) {
+  if (!iso) return '—'
+  const [y, m, d] = iso.split('-')
+  return `${d} · ${m} · ${y}`
+}
+
 function App() {
-  const today = HIFI_WEEK[0]
-  const rest = HIFI_WEEK.slice(1)
+  const [forecast, setForecast] = useState(null)
+  const [status, setStatus] = useState('loading') // 'loading' | 'empty' | 'ready' | 'error'
+  const [isAdmin, setIsAdmin] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    checkAuth().then((valid) => { if (!cancelled) setIsAdmin(valid) })
+    fetch('/api/forecast')
+      .then(async (res) => {
+        if (res.status === 404) return { empty: true }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.json()
+      })
+      .then((data) => {
+        if (cancelled) return
+        if (data.empty) {
+          setStatus('empty')
+        } else {
+          setForecast(data)
+          setStatus('ready')
+        }
+      })
+      .catch(() => { if (!cancelled) setStatus('error') })
+    return () => { cancelled = true }
+  }, [])
+
+  const today = forecast?.days?.[0]
+  const rest = forecast?.days?.slice(1) ?? []
 
   return (
     <main className="smn-main" style={{
@@ -22,32 +56,94 @@ function App() {
         borderBottom: `1px solid ${HF.hairline}`,
       }}>
         <div>
-          <div style={{
-            fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
-            letterSpacing: ".22em", textTransform: "uppercase",
-            color: HF.inkFaint, marginBottom: 6,
-          }}>Bulletin local · Nicolas</div>
+          {isAdmin ? (
+            <a
+              href="/admin"
+              style={{
+                display: 'inline-block',
+                fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+                letterSpacing: ".22em", textTransform: "uppercase",
+                color: HF.inkFaint, marginBottom: 6,
+                textDecoration: 'underline', textUnderlineOffset: 3,
+              }}
+              onMouseEnter={e => e.currentTarget.style.color = HF.ink}
+              onMouseLeave={e => e.currentTarget.style.color = HF.inkFaint}
+            >
+              Admin →
+            </a>
+          ) : (
+            <div style={{
+              fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+              letterSpacing: ".22em", textTransform: "uppercase",
+              color: HF.inkFaint, marginBottom: 6,
+            }}>Bulletin local · Nicolas</div>
+          )}
           <h1 className="smn-header-title" style={{
             margin: 0,
             fontFamily: "'Instrument Serif', serif",
             fontSize: 36, fontWeight: 400, letterSpacing: "-0.02em",
             color: HF.ink, whiteSpace: "nowrap",
           }}>
-            Mulhouse, <span style={{ fontStyle: "italic", color: HF.inkSoft }}>Haut-Rhin</span>
+            {forecast?.city ?? 'Mulhouse'},{' '}
+            <span style={{ fontStyle: "italic", color: HF.inkSoft }}>
+              {forecast?.region ?? 'Haut-Rhin'}
+            </span>
           </h1>
         </div>
         <div className="smn-header-meta" style={{
           fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
           letterSpacing: ".06em", color: HF.inkSoft, textAlign: "right",
         }}>
-          <div>15 · 05 · 2026</div>
-          <div style={{ color: HF.inkFaint, marginTop: 4 }}>mis à jour à 07:42</div>
+          <div>{formatDate(forecast?.startDate)}</div>
+          <div style={{ color: HF.inkFaint, marginTop: 4 }}>
+            {forecast ? `mis à jour à ${forecast.lastUpdate}` : '…'}
+          </div>
         </div>
       </header>
 
-      <Hero day={today} />
-      <RangeList days={rest} />
-      <Advice />
+      {status === 'error' ? (
+        <div style={{
+          padding: "60px 24px",
+          textAlign: "center",
+          fontFamily: "'Instrument Serif', serif",
+          fontSize: 20, color: HF.inkSoft,
+        }}>
+          Impossible de charger les prévisions.
+        </div>
+      ) : status === 'empty' ? (
+        <div style={{
+          padding: "60px 24px",
+          textAlign: "center",
+          fontFamily: "'Instrument Serif', serif",
+          fontSize: 22, color: HF.inkSoft,
+        }}>
+          Pas encore de bulletin.
+          <div style={{
+            marginTop: 10,
+            fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+            letterSpacing: ".18em", textTransform: "uppercase",
+            color: HF.inkFaint,
+          }}>
+            Revenez bientôt
+          </div>
+        </div>
+      ) : status === 'loading' ? (
+        <div style={{
+          padding: "60px 24px",
+          textAlign: "center",
+          fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+          letterSpacing: ".18em", textTransform: "uppercase",
+          color: HF.inkFaint,
+        }}>
+          Chargement…
+        </div>
+      ) : (
+        <>
+          <Hero day={today} startDate={forecast.startDate} />
+          <RangeList days={rest} />
+          <Advice text={forecast.advice} />
+        </>
+      )}
 
       <footer style={{
         marginTop: 40,
@@ -59,9 +155,7 @@ function App() {
         color: HF.inkFaint,
       }}>
         <span>Source · Météo-France</span>
-        <span>
-          La Météo de Nico · 2026
-        </span>
+        <span>La Météo de Nico · 2026</span>
       </footer>
     </main>
   )

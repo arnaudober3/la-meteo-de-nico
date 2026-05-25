@@ -19,7 +19,7 @@ function AdminLayout() {
 
   function handleLogout() {
     clearToken()
-    navigate('/admin/login', { replace: true })
+    navigate('/', { replace: true })
   }
 
   const day = selectedId.startsWith('__')
@@ -89,10 +89,34 @@ function AdminLayout() {
   )
 }
 
+function AdminGate() {
+  const { state } = useAdmin()
+  if (!state) {
+    return (
+      <div
+        style={{
+          ...themeStyle,
+          minHeight: '100vh',
+          display: 'grid',
+          placeItems: 'center',
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: 11,
+          letterSpacing: '.18em',
+          textTransform: 'uppercase',
+          color: T.inkFaint,
+        }}
+      >
+        Chargement…
+      </div>
+    )
+  }
+  return <AdminLayout />
+}
+
 export default function AdminPage() {
   return (
     <AdminProvider>
-      <AdminLayout />
+      <AdminGate />
     </AdminProvider>
   )
 }

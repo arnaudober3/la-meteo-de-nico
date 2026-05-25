@@ -18,12 +18,6 @@ function RequireAuth({ children }) {
   const [status, setStatus] = useState('checking') // 'checking' | 'ok' | 'denied'
 
   useEffect(() => {
-    // Skip auth in local development
-    if (import.meta.env.DEV) {
-      setStatus('ok')
-      return
-    }
-
     checkAuth().then(valid => {
       if (valid) {
         setStatus('ok')
