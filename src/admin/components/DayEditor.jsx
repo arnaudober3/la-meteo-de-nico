@@ -97,21 +97,13 @@ export default function DayEditor({ day }) {
         </FormSection>
 
         <FormSection title="Mesures complémentaires">
-          <div className="adm-grid-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
+          <div className="adm-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
             <Field label="Fiabilité %">
               <NumberStep
                 value={day.reliability ?? 0}
                 min={0}
                 max={100}
                 onChange={(v) => patchDay(day.id, { reliability: v })}
-              />
-            </Field>
-            <Field label="Vent (km/h)">
-              <NumberStep
-                value={day.wind ?? 0}
-                min={0}
-                max={200}
-                onChange={(v) => patchDay(day.id, { wind: v })}
               />
             </Field>
             <Field label="Précip. %">
@@ -121,6 +113,32 @@ export default function DayEditor({ day }) {
                 max={100}
                 onChange={(v) => patchDay(day.id, { pop: v })}
               />
+            </Field>
+          </div>
+          <div className="adm-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+            <Field label="Vent (km/h)">
+              <NumberStep
+                value={day.wind ?? 0}
+                min={0}
+                max={200}
+                onChange={(v) => patchDay(day.id, { wind: v })}
+              />
+            </Field>
+            <Field label="Direction du vent" style={{ display: 'flex', flexDirection: 'column' }}>
+              <div className="adm-chip-row" style={{ flex: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+                {['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'].map((dir) => (
+                  <button
+                    key={dir}
+                    type="button"
+                    className="adm-chip"
+                    aria-pressed={day.windDir === dir}
+                    onClick={() => patchDay(day.id, { windDir: day.windDir === dir ? '' : dir })}
+                    style={{ padding: '4px 10px', fontFamily: 'var(--adm-mono, monospace)', fontSize: 12 }}
+                  >
+                    {dir}
+                  </button>
+                ))}
+              </div>
             </Field>
           </div>
         </FormSection>

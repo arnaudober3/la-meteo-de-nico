@@ -1,31 +1,58 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AdminCtx } from './useAdmin'
-import { INITIAL_FORECAST } from './initialForecast'
 import { publishForecast } from './publish'
 
 const DAY_ABBR = ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM']
-const EMPTY = { cond: '', type: 'sun', min: 0, max: 0, am: 'sun', pm: 'sun', wind: 0, pop: 0, reliability: null }
-
-function applyStartDate(forecast, isoStr) {
-  const base = new Date(isoStr + 'T12:00:00')
-  return {
-    ...forecast,
-    startDate: isoStr,
-    days: forecast.days.map((d, i) => {
-      const dt = new Date(base)
-      dt.setDate(base.getDate() + i)
-      return { ...d, id: `d${i}`, day: DAY_ABBR[dt.getDay()], date: dt.getDate() }
-    }),
-  }
-}
+const EMPTY_DAY = { cond: '', type: 'sun', min: 0, max: 0, am: 'sun', pm: 'sun', wind: 0, windDir: '', pop: 0, reliability: null }
 
 function todayISO() {
   return new Date().toISOString().slice(0, 10)
 }
 
+function emptyForecast(isoStr) {
+  const base = new Date(isoStr + 'T12:00:00')
+  return {
+    city: 'Mulhouse',
+    region: 'Haut-Rhin',
+    advice: '',
+    startDate: isoStr,
+    lastUpdate: '',
+    days: Array.from({ length: 7 }, (_, i) => {
+      const dt = new Date(base)
+      dt.setDate(base.getDate() + i)
+      return { ...EMPTY_DAY, id: `d${i}`, day: DAY_ABBR[dt.getDay()], date: dt.getDate() }
+    }),
+  }
+}
+
+function withIds(forecast) {
+  return {
+    ...forecast,
+    days: forecast.days.map((d, i) => ({ ...d, id: `d${i}` })),
+  }
+}
+
 export default function AdminProvider({ children }) {
-  const [state, setState] = useState(() => applyStartDate(INITIAL_FORECAST, todayISO()))
+  const [state, setState] = useState(null)
   const [dirty, setDirty] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/forecast')
+      .then(async (res) => {
+        if (res.status === 404) return null
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.json()
+      })
+      .then((data) => {
+        if (cancelled) return
+        setState(data ? withIds(data) : emptyForecast(todayISO()))
+      })
+      .catch(() => {
+        if (!cancelled) setState(emptyForecast(todayISO()))
+      })
+    return () => { cancelled = true }
+  }, [])
 
   const patch = useCallback((p) => {
     setState((s) => ({ ...s, ...p }))
@@ -49,10 +76,10 @@ export default function AdminProvider({ children }) {
       let slots = [...s.days]
       if (diff > 0) {
         slots = slots.slice(Math.min(diff, 7))
-        while (slots.length < 7) slots.push({ ...EMPTY })
+        while (slots.length < 7) slots.push({ ...EMPTY_DAY })
       } else if (diff < 0) {
         slots = slots.slice(0, Math.max(0, 7 + diff))
-        while (slots.length < 7) slots.unshift({ ...EMPTY })
+        while (slots.length < 7) slots.unshift({ ...EMPTY_DAY })
       }
       return {
         ...s,

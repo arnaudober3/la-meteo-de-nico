@@ -1,0 +1,1 @@
+ALTER TABLE forecast_days ADD COLUMN wind_dir TEXT NOT NULL DEFAULT '';

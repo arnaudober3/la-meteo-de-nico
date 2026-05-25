@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:22
 
 WORKDIR /app
 
@@ -7,6 +7,6 @@ RUN npm install
 
 COPY . .
 
-EXPOSE 5173
+EXPOSE 5173 8788
 
-CMD ["npm", "run", "dev"]
+CMD ["npm", "run", "dev:all"]

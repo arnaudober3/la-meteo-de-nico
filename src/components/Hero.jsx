@@ -1,7 +1,17 @@
 import { HF, WEATHER_TINT, tempColor } from '../theme'
 import WeatherIcon from './WeatherIcon'
 
-export default function Hero({ day }) {
+function formatHeroDate(isoStr) {
+  if (!isoStr) return ''
+  return new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'Europe/Paris',
+  }).format(new Date(isoStr + 'T12:00:00'))
+}
+
+export default function Hero({ day, startDate }) {
   const empty = !day.cond
 
   return (
@@ -28,7 +38,7 @@ export default function Hero({ day }) {
           }}>
             <span>Aujourd'hui</span>
             <span className="smn-hero-eyebrow-sep"> · </span>
-            <span>jeudi 15 mai</span>
+            <span>{formatHeroDate(startDate)}</span>
           </div>
 
           {empty ? (
@@ -166,7 +176,7 @@ export default function Hero({ day }) {
               </span>
             )}
             <span><span style={{ color: HF.inkFaint }}>Précipitations</span>  {day.pop}%</span>
-            <span><span style={{ color: HF.inkFaint }}>Vent</span>  {day.wind} km/h NO</span>
+            <span><span style={{ color: HF.inkFaint }}>Vent</span>  {day.wind} km/h{day.windDir ? ` ${day.windDir}` : ''}</span>
           </div>
         </>
       )}
