@@ -15,18 +15,24 @@ export default function AdminHeader({ title, subtitle, children }) {
       }}
     >
       <div>
-        <div
+        <a
+          href="/"
           style={{
             fontFamily: T.mono,
             fontSize: 10,
             letterSpacing: '.18em',
             textTransform: 'uppercase',
             color: T.inkFaint,
-            marginBottom: 4,
+            marginBottom: 10,
+            textDecoration: 'underline',
+            textUnderlineOffset: 3,
+            display: 'inline-block',
           }}
+          onMouseEnter={e => e.currentTarget.style.color = T.ink}
+          onMouseLeave={e => e.currentTarget.style.color = T.inkFaint}
         >
-          Admin · Site Météo Nicolas
-        </div>
+          ← Site Météo Nicolas
+        </a>
         <h1
           style={{
             margin: 0,

@@ -1,6 +1,6 @@
 import { HF } from '../theme'
 
-export default function Advice() {
+export default function Advice({ text }) {
   return (
     <section style={{
       marginTop: 22,
@@ -30,7 +30,7 @@ export default function Advice() {
           fontSize: 19, lineHeight: 1.35,
           color: HF.ink, letterSpacing: "-.005em",
         }}>
-          Brouillard ce jeudi matin, bruine attendue vendredi — mais le week-end s'annonce radieux avec jusqu'à 22° dimanche. Préparez-vous ensuite à un retour du froid : neige dès lundi, neige fondue mardi.
+          {text}
         </div>
       </div>
     </section>
