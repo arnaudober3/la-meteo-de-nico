@@ -5,6 +5,7 @@ import './index.css'
 import App from './App.jsx'
 import AdminPage from './admin/AdminPage.jsx'
 import LoginPage from './admin/LoginPage.jsx'
+import NotFoundPage from './NotFoundPage.jsx'
 import { checkAuth, clearToken } from './admin/auth.js'
 
 /**
@@ -54,6 +55,7 @@ createRoot(document.getElementById('root')).render(
             </RequireAuth>
           }
         />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,
