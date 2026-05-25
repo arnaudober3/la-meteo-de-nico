@@ -60,7 +60,7 @@ function App() {
       }}>
         <span>Source · Météo-France</span>
         <span>
-          Site Météo Nicolas · 2026
+          La Météo de Nico · 2026
         </span>
       </footer>
     </main>

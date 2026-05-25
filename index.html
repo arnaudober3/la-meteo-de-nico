@@ -2,9 +2,77 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Site Météo Nicolas — Mulhouse</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png" />
+
+    <!-- Primary SEO -->
+    <title>La Météo de Nico — Prévisions météo à Mulhouse (Haut-Rhin)</title>
+    <meta name="description" content="Bulletins météo personnalisés pour Mulhouse (Haut-Rhin) rédigés par Nicolas. Prévisions détaillées sur 7 jours : températures, vent, précipitations et conseils du jour." />
+    <meta name="keywords" content="météo Mulhouse, prévisions météo Mulhouse, météo Haut-Rhin, météo 68, bulletin météo Alsace" />
+    <meta name="author" content="Nicolas" />
+    <link rel="canonical" href="https://lameteodenico.com/" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph (social sharing) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="La Météo de Nico" />
+    <meta property="og:title" content="La Météo de Nico — Prévisions météo à Mulhouse" />
+    <meta property="og:description" content="Bulletins météo personnalisés pour Mulhouse (Haut-Rhin) rédigés par Nicolas. Prévisions sur 7 jours avec températures, vent, précipitations et conseils." />
+    <meta property="og:url" content="https://lameteodenico.com/" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:image" content="https://lameteodenico.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="La Météo de Nico — Prévisions météo à Mulhouse" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="La Météo de Nico — Prévisions météo à Mulhouse" />
+    <meta name="twitter:description" content="Bulletins météo personnalisés pour Mulhouse (Haut-Rhin) rédigés par Nicolas. Prévisions sur 7 jours avec températures, vent, précipitations et conseils." />
+    <meta name="twitter:image" content="https://lameteodenico.com/og-image.png" />
+
+    <!-- Structured data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://lameteodenico.com/#website",
+          "name": "La Météo de Nico",
+          "url": "https://lameteodenico.com",
+          "description": "Bulletins météo personnalisés pour Mulhouse (Haut-Rhin) par Nicolas.",
+          "inLanguage": "fr-FR"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://lameteodenico.com/#webpage",
+          "url": "https://lameteodenico.com/",
+          "name": "La Météo de Nico — Prévisions météo à Mulhouse (Haut-Rhin)",
+          "description": "Bulletins météo personnalisés pour Mulhouse (Haut-Rhin) rédigés par Nicolas. Prévisions détaillées sur 7 jours : températures, vent, précipitations et conseils du jour.",
+          "inLanguage": "fr-FR",
+          "isPartOf": { "@id": "https://lameteodenico.com/#website" },
+          "about": {
+            "@type": "Place",
+            "name": "Mulhouse",
+            "addressRegion": "Haut-Rhin",
+            "addressCountry": "FR",
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": 47.7508,
+              "longitude": 7.3359
+            }
+          }
+        }
+      ]
+    }
+    </script>
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
