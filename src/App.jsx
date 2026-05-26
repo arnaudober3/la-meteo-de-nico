@@ -140,7 +140,7 @@ function App() {
       ) : (
         <>
           <Hero day={today} startDate={forecast.startDate} />
-          <RangeList days={rest} />
+          <RangeList days={rest} startDate={forecast.startDate} />
           <Advice text={forecast.advice} />
         </>
       )}
