@@ -1,7 +1,16 @@
 import { HF, tempColor } from '../theme'
 import WeatherIcon from './WeatherIcon'
 
-export default function RangeList({ days }) {
+const FR_MONTHS = ['JAN', 'FÉV', 'MAR', 'AVR', 'MAI', 'JUIN', 'JUIL', 'AOÛT', 'SEPT', 'OCT', 'NOV', 'DÉC']
+
+function monthLabel(startDate, index) {
+  if (!startDate) return ''
+  const d = new Date(startDate + 'T12:00:00')
+  d.setDate(d.getDate() + index + 1) // +1 because RangeList receives days starting from day 1
+  return FR_MONTHS[d.getMonth()]
+}
+
+export default function RangeList({ days, startDate }) {
   // Build temperature scale only from days that have actual forecast data
   const filledDays = days.filter(d => d.cond)
   const weekMin = filledDays.length ? Math.min(...filledDays.map(d => d.min)) - 1 : 0
@@ -90,7 +99,7 @@ export default function RangeList({ days }) {
                 <div style={{
                   fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
                   color: HF.inkFaint, marginTop: 4, letterSpacing: ".06em",
-                }}>{String(d.date).padStart(2, "0")} MAI</div>
+                }}>{String(d.date).padStart(2, "0")} {monthLabel(startDate, i)}</div>
                 {d.reliability != null && (
                   <div className="smn-range-rel-mobile" style={{
                     fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
