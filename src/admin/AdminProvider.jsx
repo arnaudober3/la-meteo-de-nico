@@ -6,7 +6,7 @@ const DAY_ABBR = ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM']
 const EMPTY_DAY = { cond: '', type: 'sun', min: 0, max: 0, am: 'sun', pm: 'sun', wind: 0, windDir: '', pop: 0, reliability: null }
 
 function todayISO() {
-  return new Date().toISOString().slice(0, 10)
+  return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date())
 }
 
 function emptyForecast(isoStr) {
