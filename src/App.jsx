@@ -38,8 +38,25 @@ function App() {
     return () => { cancelled = true }
   }, [])
 
-  const today = forecast?.days?.[0]
-  const rest = forecast?.days?.slice(1) ?? []
+  function todayOffset(startDate) {
+    if (!startDate) return 0
+    const start = new Date(startDate + 'T12:00:00')
+    const now = new Date(new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date()) + 'T12:00:00')
+    return Math.round((now - start) / 86_400_000)
+  }
+
+  function addDays(isoStr, n) {
+    const d = new Date(isoStr + 'T12:00:00')
+    d.setDate(d.getDate() + n)
+    return d.toISOString().slice(0, 10)
+  }
+
+  const offset = todayOffset(forecast?.startDate)
+  const days = forecast?.days ?? []
+  const today = days[offset] ?? null
+  const rest = days.slice(offset + 1)
+  // Shift startDate to today so Hero/RangeList compute months from the right anchor
+  const effectiveStartDate = forecast?.startDate ? addDays(forecast.startDate, offset) : null
 
   return (
     <main className="smn-main" style={{
@@ -137,10 +154,27 @@ function App() {
         }}>
           Chargement…
         </div>
+      ) : !today ? (
+        <div style={{
+          padding: "60px 24px",
+          textAlign: "center",
+          fontFamily: "'Instrument Serif', serif",
+          fontSize: 22, color: HF.inkSoft,
+        }}>
+          Pas de bulletin pour aujourd'hui.
+          <div style={{
+            marginTop: 10,
+            fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+            letterSpacing: ".18em", textTransform: "uppercase",
+            color: HF.inkFaint,
+          }}>
+            Revenez bientôt
+          </div>
+        </div>
       ) : (
         <>
-          <Hero day={today} startDate={forecast.startDate} />
-          <RangeList days={rest} startDate={forecast.startDate} />
+          <Hero day={today} startDate={effectiveStartDate} />
+          <RangeList days={rest} startDate={effectiveStartDate} />
           <Advice text={forecast.advice} />
         </>
       )}

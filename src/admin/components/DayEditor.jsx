@@ -6,9 +6,20 @@ import FormSection from './FormSection'
 import NumberStep from './NumberStep'
 import TypeChips from './TypeChips'
 
+const FR_MONTHS = ['jan', 'fév', 'mar', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc']
+
+function getMonthLabel(startDate, dayIndex) {
+  if (!startDate) return ''
+  const d = new Date(startDate + 'T12:00:00')
+  d.setDate(d.getDate() + dayIndex)
+  return FR_MONTHS[d.getMonth()]
+}
+
 export default function DayEditor({ day }) {
-  const { patchDay } = useAdmin()
+  const { patchDay, state } = useAdmin()
   const dayLabel = day.day.charAt(0) + day.day.slice(1).toLowerCase()
+  const dayIndex = parseInt(day.id.slice(1), 10)
+  const month = getMonthLabel(state.startDate, dayIndex)
 
   return (
     <div style={{ maxWidth: 720 }}>
@@ -46,7 +57,7 @@ export default function DayEditor({ day }) {
               letterSpacing: '-0.01em',
             }}
           >
-            {dayLabel}. {String(day.date).padStart(2, '0')} mai
+            {dayLabel}. {String(day.date).padStart(2, '0')} {month}
           </h2>
         </div>
       </div>
