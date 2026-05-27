@@ -32,6 +32,26 @@ function withIds(forecast) {
   }
 }
 
+function advanceToDateSync(s, isoStr) {
+  const newBase = new Date(isoStr + 'T12:00:00')
+  const oldBase = new Date((s.startDate ?? isoStr) + 'T12:00:00')
+  const diff = Math.round((newBase - oldBase) / 86_400_000)
+  if (diff <= 0) return s
+  const slots = [
+    ...s.days.slice(Math.min(diff, 7)),
+    ...Array.from({ length: Math.min(diff, 7) }, () => ({ ...EMPTY_DAY })),
+  ]
+  return {
+    ...s,
+    startDate: isoStr,
+    days: slots.map((d, i) => {
+      const dt = new Date(newBase)
+      dt.setDate(newBase.getDate() + i)
+      return { ...d, id: `d${i}`, day: DAY_ABBR[dt.getDay()], date: dt.getDate() }
+    }),
+  }
+}
+
 export default function AdminProvider({ children }) {
   const [state, setState] = useState(null)
   const [dirty, setDirty] = useState(false)
@@ -46,7 +66,15 @@ export default function AdminProvider({ children }) {
       })
       .then((data) => {
         if (cancelled) return
-        setState(data ? withIds(data) : emptyForecast(todayISO()))
+        if (!data) { setState(emptyForecast(todayISO())); return }
+        const loaded = withIds(data)
+        const today = todayISO()
+        if (loaded.startDate < today) {
+          setState(advanceToDateSync(loaded, today))
+          setDirty(true)
+        } else {
+          setState(loaded)
+        }
       })
       .catch(() => {
         if (!cancelled) setState(emptyForecast(todayISO()))
