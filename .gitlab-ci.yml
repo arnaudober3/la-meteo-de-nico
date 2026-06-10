@@ -1,9 +1,0 @@
-deploy_cloudflare:
-  image: node:20
-  stage: deploy
-  script:
-    - npm ci
-    - npm run build
-    - npx wrangler pages deploy dist --project-name=nicolas-weather --branch=main
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
