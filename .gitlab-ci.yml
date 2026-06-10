@@ -1,5 +1,5 @@
 deploy_cloudflare:
-  image: node:20
+  image: node:22
   stage: deploy
   script:
     - npm ci
