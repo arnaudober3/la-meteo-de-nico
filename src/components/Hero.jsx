@@ -61,16 +61,48 @@ export default function Hero({ day, startDate }) {
                 {day.cond}
               </div>
 
-              <div style={{ display: "flex", alignItems: "baseline", gap: 14, marginTop: 8, whiteSpace: "nowrap" }}>
+              <div style={{
+                display: "inline-grid",
+                gridTemplateColumns: "auto 1px auto",
+                columnGap: 20, rowGap: 8,
+                marginTop: 12, whiteSpace: "nowrap",
+              }}>
+                {/* Libellé MIN */}
+                <span style={{
+                  gridColumn: 1, gridRow: 1, alignSelf: "start", justifySelf: "center",
+                  fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 600,
+                  letterSpacing: ".18em", textTransform: "uppercase",
+                  color: tempColor(day.min),
+                  display: "inline-flex", alignItems: "center", gap: 6,
+                }}><span aria-hidden style={{ fontSize: 12, lineHeight: 1 }}>▼</span> Minimale</span>
+
+                {/* Libellé MAX */}
+                <span style={{
+                  gridColumn: 3, gridRow: 1, alignSelf: "start", justifySelf: "center",
+                  fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 600,
+                  letterSpacing: ".18em", textTransform: "uppercase",
+                  color: tempColor(day.max),
+                  display: "inline-flex", alignItems: "center", gap: 6,
+                }}><span aria-hidden style={{ fontSize: 12, lineHeight: 1 }}>▲</span> Maximale</span>
+
+                {/* Séparateur sur les deux lignes */}
+                <span aria-hidden style={{ gridColumn: 2, gridRow: "1 / 3", width: 1, background: HF.hairline }} />
+
+                {/* Nombre MIN */}
+                <span className="smn-hero-min" style={{
+                  gridColumn: 1, gridRow: 2, alignSelf: "baseline", justifySelf: "center",
+                  fontFamily: "'Instrument Serif', serif",
+                  fontStyle: "italic", fontSize: 44, lineHeight: 1,
+                  color: tempColor(day.min), letterSpacing: "-0.03em",
+                }}>{day.min}°</span>
+
+                {/* Nombre MAX */}
                 <span className="smn-hero-max" style={{
+                  gridColumn: 3, gridRow: 2, alignSelf: "baseline", justifySelf: "center",
                   fontFamily: "'Instrument Serif', serif",
                   fontStyle: "italic", fontSize: 68, lineHeight: 1,
                   color: tempColor(day.max), letterSpacing: "-0.03em",
                 }}>{day.max}°</span>
-                <span className="smn-hero-min" style={{
-                  fontFamily: "'Instrument Serif', serif",
-                  fontSize: 30, color: HF.inkFaint, fontStyle: "italic",
-                }}>/ {day.min}°</span>
               </div>
             </>
           )}
@@ -105,12 +137,12 @@ export default function Hero({ day, startDate }) {
           <div style={{ position: "relative", marginTop: 22 }}>
             <div style={{
               display: "flex", justifyContent: "space-between",
-              fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
-              letterSpacing: ".14em", color: HF.inkFaint, marginBottom: 8,
+              fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 600,
+              letterSpacing: ".12em", marginBottom: 8,
               textTransform: "uppercase", whiteSpace: "nowrap", gap: 12,
             }}>
-              <span>Min · matin</span>
-              <span>Max · après-midi</span>
+              <span style={{ color: tempColor(day.min) }}>▼ Min {day.min}° · matin</span>
+              <span style={{ color: tempColor(day.max) }}>après-midi · Max {day.max}° ▲</span>
             </div>
             <div style={{
               height: 8, borderRadius: 999, position: "relative",
