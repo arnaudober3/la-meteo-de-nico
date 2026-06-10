@@ -1,0 +1,13 @@
+name = "nicolas-weather"
+compatibility_date = "2024-01-01"
+
+[build]
+command = "npm run build"
+watch_dir = "functions"
+
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding       = "DB"
+database_name = "nicolas-weather"
+database_id   = "4c35ef3e-2408-4507-b81c-947ed1c471d5"
