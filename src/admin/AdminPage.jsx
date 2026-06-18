@@ -9,6 +9,7 @@ import SaveBar from './components/SaveBar'
 import DayPicker from './components/DayPicker'
 import DayEditor from './components/DayEditor'
 import AdviceEditor from './components/AdviceEditor'
+import VigilanceEditor from './components/VigilanceEditor'
 import { clearToken } from './auth'
 
 function AdminLayout() {
@@ -82,7 +83,13 @@ function AdminLayout() {
       >
         <DayPicker selectedId={selectedId} onSelect={handleSelect} />
         <section className="adm-editor-section" style={{ overflow: 'auto', background: T.bg }}>
-          {selectedId === '__advice' ? <AdviceEditor /> : <DayEditor day={day} />}
+          {selectedId === '__vigilance' ? (
+            <VigilanceEditor />
+          ) : selectedId === '__advice' ? (
+            <AdviceEditor />
+          ) : (
+            <DayEditor day={day} />
+          )}
         </section>
       </div>
     </div>

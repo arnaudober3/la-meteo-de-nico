@@ -4,6 +4,7 @@ import { publishForecast } from './publish'
 
 const DAY_ABBR = ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM']
 const EMPTY_DAY = { cond: '', type: 'sun', min: 0, max: 0, am: 'sun', pm: 'sun', wind: 0, windDir: '', pop: 0, reliability: null }
+const EMPTY_VIGILANCE = { level: 'none', pheno: 'orages', start: '', end: '' }
 
 function todayISO() {
   return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date())
@@ -15,6 +16,7 @@ function emptyForecast(isoStr) {
     city: 'Mulhouse',
     region: 'Haut-Rhin',
     advice: '',
+    vigilance: { ...EMPTY_VIGILANCE },
     startDate: isoStr,
     lastUpdate: '',
     days: Array.from({ length: 7 }, (_, i) => {
@@ -28,6 +30,7 @@ function emptyForecast(isoStr) {
 function withIds(forecast) {
   return {
     ...forecast,
+    vigilance: { ...EMPTY_VIGILANCE, ...(forecast.vigilance ?? {}) },
     days: forecast.days.map((d, i) => ({ ...d, id: `d${i}` })),
   }
 }

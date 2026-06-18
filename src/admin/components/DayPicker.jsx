@@ -149,6 +149,26 @@ export default function DayPicker({ selectedId, onSelect }) {
       <div style={{ ...SECTION_LABEL_STYLE, padding: '20px 8px 10px' }}>Autres</div>
       <button
         type="button"
+        onClick={() => onSelect('__vigilance')}
+        style={{
+          ...BUTTON_BASE,
+          padding: '14px 12px',
+          background: selectedId === '__vigilance' ? T.cardAlt : 'transparent',
+          fontSize: 13,
+          fontWeight: 500,
+        }}
+        onMouseEnter={(e) => {
+          if (selectedId !== '__vigilance') e.currentTarget.style.background = `${T.cardAlt}80`
+        }}
+        onMouseLeave={(e) => {
+          if (selectedId !== '__vigilance') e.currentTarget.style.background = 'transparent'
+        }}
+      >
+        {selectedId === '__vigilance' && <SelectedBar />}
+        ⚠️ Vigilance
+      </button>
+      <button
+        type="button"
         onClick={() => onSelect('__advice')}
         style={{
           ...BUTTON_BASE,
