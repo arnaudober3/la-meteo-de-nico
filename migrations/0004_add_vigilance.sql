@@ -1,0 +1,4 @@
+ALTER TABLE forecasts ADD COLUMN vig_level TEXT NOT NULL DEFAULT 'none';
+ALTER TABLE forecasts ADD COLUMN vig_pheno TEXT NOT NULL DEFAULT 'orages';
+ALTER TABLE forecasts ADD COLUMN vig_start TEXT NOT NULL DEFAULT '';
+ALTER TABLE forecasts ADD COLUMN vig_end   TEXT NOT NULL DEFAULT '';

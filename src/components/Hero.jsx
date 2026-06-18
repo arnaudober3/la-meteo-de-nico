@@ -1,5 +1,14 @@
 import { HF, WEATHER_TINT, tempColor } from '../theme'
+import { vig, LEVEL_META, PHENO_META } from '../vigilance'
 import WeatherIcon from './WeatherIcon'
+import PhenoGlyph from './PhenoGlyph'
+
+function vigWindow(v) {
+  if (v.start && v.end) return `${v.start} → ${v.end}`
+  if (v.end) return `jusqu'à ${v.end}`
+  if (v.start) return `à partir de ${v.start}`
+  return ''
+}
 
 function formatHeroDate(isoStr) {
   if (!isoStr) return ''
@@ -11,8 +20,10 @@ function formatHeroDate(isoStr) {
   }).format(new Date(isoStr + 'T12:00:00'))
 }
 
-export default function Hero({ day, startDate }) {
+export default function Hero({ day, startDate, vigilance }) {
   const empty = !day.cond
+  const v = !empty && vigilance && vigilance.level !== 'none' ? vigilance : null
+  const c = v ? vig(v.level) : null
 
   return (
     <section className="smn-hero" style={{
@@ -29,8 +40,30 @@ export default function Hero({ day, startDate }) {
         background: `radial-gradient(120% 60% at 10% -10%, ${HF.paperDeep}66, transparent 60%)`,
       }} />
 
+      {c && (
+        <div aria-hidden style={{
+          position: "absolute", left: 0, top: 0, bottom: 0, width: 7,
+          background: c.dot,
+        }} />
+      )}
+
       <div style={{ position: "relative", display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 24, alignItems: "start" }}>
         <div>
+          {c && (
+            <div style={{
+              display: "inline-flex", alignItems: "center", gap: 9, flexWrap: "wrap",
+              padding: "5px 12px 5px 9px", marginBottom: 14, borderRadius: 999,
+              background: c.wash, border: `1px solid ${c.edge}`, color: c.ink,
+              fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+              fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", fontWeight: 600,
+            }}>
+              <PhenoGlyph k={v.pheno} size={16} color={c.dot} />
+              <span>Vigilance {LEVEL_META[v.level].label} · {PHENO_META[v.pheno].short}</span>
+              {vigWindow(v) && (
+                <span style={{ opacity: .7, letterSpacing: ".08em" }}>{vigWindow(v)}</span>
+              )}
+            </div>
+          )}
           <div className="smn-hero-eyebrow" style={{
             fontFamily: "'JetBrains Mono', ui-monospace, monospace",
             fontSize: 11, letterSpacing: ".18em", textTransform: "uppercase",
