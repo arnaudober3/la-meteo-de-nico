@@ -173,7 +173,7 @@ function App() {
         </div>
       ) : (
         <>
-          <Hero day={today} startDate={effectiveStartDate} />
+          <Hero day={today} startDate={effectiveStartDate} vigilance={forecast.vigilance} />
           <RangeList days={rest} startDate={effectiveStartDate} />
           <Advice text={forecast.advice} />
         </>
