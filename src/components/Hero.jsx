@@ -47,23 +47,27 @@ export default function Hero({ day, startDate, vigilance }) {
         }} />
       )}
 
+      {c && (
+        <div className="smn-hero-vigilance" style={{
+          position: "relative",
+          display: "inline-flex", flexDirection: "column", gap: 6, lineHeight: 1,
+          padding: "8px 12px 8px 9px", marginBottom: 19, borderRadius: 14,
+          background: c.wash, border: `1px solid ${c.edge}`, color: c.ink,
+          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+          fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", fontWeight: 600,
+        }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 9 }}>
+            <PhenoGlyph k={v.pheno} size={16} color={c.dot} />
+            <span>Vigilance {LEVEL_META[v.level].label} · {PHENO_META[v.pheno].short}</span>
+          </span>
+          {vigWindow(v) && (
+            <span style={{ opacity: .7, letterSpacing: ".08em", marginLeft: 25 }}>{vigWindow(v)}</span>
+          )}
+        </div>
+      )}
+
       <div style={{ position: "relative", display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 24, alignItems: "start" }}>
         <div>
-          {c && (
-            <div style={{
-              display: "inline-flex", alignItems: "center", gap: 9, flexWrap: "wrap",
-              padding: "5px 12px 5px 9px", marginBottom: 14, borderRadius: 999,
-              background: c.wash, border: `1px solid ${c.edge}`, color: c.ink,
-              fontFamily: "'JetBrains Mono', ui-monospace, monospace",
-              fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", fontWeight: 600,
-            }}>
-              <PhenoGlyph k={v.pheno} size={16} color={c.dot} />
-              <span>Vigilance {LEVEL_META[v.level].label} · {PHENO_META[v.pheno].short}</span>
-              {vigWindow(v) && (
-                <span style={{ opacity: .7, letterSpacing: ".08em" }}>{vigWindow(v)}</span>
-              )}
-            </div>
-          )}
           <div className="smn-hero-eyebrow" style={{
             fontFamily: "'JetBrains Mono', ui-monospace, monospace",
             fontSize: 11, letterSpacing: ".18em", textTransform: "uppercase",

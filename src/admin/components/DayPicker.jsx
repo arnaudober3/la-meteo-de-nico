@@ -98,6 +98,7 @@ export default function DayPicker({ selectedId, onSelect }) {
                 {i === 0 && (
                   <span
                     style={{
+                      alignSelf: 'center',
                       fontSize: 9,
                       padding: '1px 6px',
                       borderRadius: 999,
@@ -108,7 +109,7 @@ export default function DayPicker({ selectedId, onSelect }) {
                       fontWeight: 600,
                     }}
                   >
-                    aujourd&apos;hui
+                    auj.
                   </span>
                 )}
               </div>
