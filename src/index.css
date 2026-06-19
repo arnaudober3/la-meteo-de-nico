@@ -64,6 +64,9 @@ body {
   .smn-hero {
     padding: 22px 20px !important;
   }
+  .smn-hero-vigilance {
+    display: flex !important; /* full-width banner instead of hugging content */
+  }
   .smn-hero-eyebrow {
     display: flex;
     flex-direction: column;
