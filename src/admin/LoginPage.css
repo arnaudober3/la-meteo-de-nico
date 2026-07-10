@@ -24,7 +24,7 @@
 }
 
 .adm-login-eyebrow {
-  font-family: var(--adm-mono, 'JetBrains Mono', monospace);
+  font-family: var(--adm-mono, 'IBM Plex Mono', ui-monospace, monospace), sans-serif;
   font-size: 10px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -34,7 +34,7 @@
 
 .adm-login-title {
   margin: 0;
-  font-family: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  font-family: 'Newsreader', Georgia, serif;
   font-size: 30px;
   font-weight: 400;
   letter-spacing: -0.02em;

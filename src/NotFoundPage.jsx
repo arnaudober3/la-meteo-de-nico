@@ -23,13 +23,13 @@ function NotFoundPage() {
       }}>
         <div>
           <div style={{
-            fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+            fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10,
             letterSpacing: ".22em", textTransform: "uppercase",
             color: HF.inkFaint, marginBottom: 6,
           }}>Bulletin local · Nicolas</div>
           <h1 style={{
             margin: 0,
-            fontFamily: "'Instrument Serif', serif",
+            fontFamily: "'Newsreader', Georgia, serif",
             fontSize: 36, fontWeight: 400, letterSpacing: "-0.02em",
             color: HF.ink, whiteSpace: "nowrap",
           }}>
@@ -49,7 +49,7 @@ function NotFoundPage() {
         padding: "60px 0",
       }}>
         <div style={{
-          fontFamily: "'JetBrains Mono', monospace",
+          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
           fontSize: 10,
           letterSpacing: ".22em",
           textTransform: "uppercase",
@@ -58,7 +58,7 @@ function NotFoundPage() {
 
         <h2 style={{
           margin: 0,
-          fontFamily: "'Instrument Serif', serif",
+          fontFamily: "'Newsreader', Georgia, serif",
           fontSize: 42, fontWeight: 400, letterSpacing: "-0.02em",
           color: HF.ink,
         }}>
@@ -67,7 +67,7 @@ function NotFoundPage() {
 
         <p style={{
           margin: 0,
-          fontFamily: "'JetBrains Mono', monospace",
+          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
           fontSize: 12,
           letterSpacing: ".04em",
           color: HF.inkSoft,
@@ -85,7 +85,7 @@ function NotFoundPage() {
             background: "transparent",
             border: `1px solid ${HF.hairline}`,
             borderRadius: 2,
-            fontFamily: "'JetBrains Mono', monospace",
+            fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
             fontSize: 10,
             letterSpacing: ".18em",
             textTransform: "uppercase",
@@ -103,7 +103,7 @@ function NotFoundPage() {
         paddingTop: 18,
         borderTop: `1px solid ${HF.hairline}`,
         display: "flex", justifyContent: "space-between",
-        fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+        fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10,
         letterSpacing: ".14em", textTransform: "uppercase",
         color: HF.inkFaint,
       }}>

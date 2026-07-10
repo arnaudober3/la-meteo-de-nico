@@ -4,6 +4,7 @@ import { checkAuth } from './admin/auth'
 import Hero from './components/Hero'
 import RangeList from './components/RangeList'
 import Advice from './components/Advice'
+import Reveal from './components/Reveal'
 
 function formatDate(iso) {
   if (!iso) return '—'
@@ -65,7 +66,7 @@ function App() {
       padding: "32px 24px 80px",
       color: HF.ink,
     }}>
-      <header className="smn-header" style={{
+      <Reveal as="header" delay={1} className="smn-header" style={{
         display: "flex", alignItems: "baseline", justifyContent: "space-between",
         gap: 16,
         marginBottom: 22,
@@ -78,7 +79,7 @@ function App() {
               href="/admin"
               style={{
                 display: 'inline-block',
-                fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+                fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10,
                 letterSpacing: ".22em", textTransform: "uppercase",
                 color: HF.inkFaint, marginBottom: 6,
                 textDecoration: 'underline', textUnderlineOffset: 3,
@@ -90,14 +91,14 @@ function App() {
             </a>
           ) : (
             <div style={{
-              fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+              fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10,
               letterSpacing: ".22em", textTransform: "uppercase",
               color: HF.inkFaint, marginBottom: 6,
             }}>Bulletin local · Nicolas</div>
           )}
           <h1 className="smn-header-title" style={{
             margin: 0,
-            fontFamily: "'Instrument Serif', serif",
+            fontFamily: "'Newsreader', Georgia, serif",
             fontSize: 36, fontWeight: 400, letterSpacing: "-0.02em",
             color: HF.ink, whiteSpace: "nowrap",
           }}>
@@ -108,7 +109,7 @@ function App() {
           </h1>
         </div>
         <div className="smn-header-meta" style={{
-          fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+          fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
           letterSpacing: ".06em", color: HF.inkSoft, textAlign: "right",
         }}>
           <div>{formatDate(forecast?.startDate)}</div>
@@ -116,13 +117,13 @@ function App() {
             {forecast ? `mis à jour à ${forecast.lastUpdate}` : '…'}
           </div>
         </div>
-      </header>
+      </Reveal>
 
       {status === 'error' ? (
         <div style={{
           padding: "60px 24px",
           textAlign: "center",
-          fontFamily: "'Instrument Serif', serif",
+          fontFamily: "'Newsreader', Georgia, serif",
           fontSize: 20, color: HF.inkSoft,
         }}>
           Impossible de charger les prévisions.
@@ -131,13 +132,13 @@ function App() {
         <div style={{
           padding: "60px 24px",
           textAlign: "center",
-          fontFamily: "'Instrument Serif', serif",
+          fontFamily: "'Newsreader', Georgia, serif",
           fontSize: 22, color: HF.inkSoft,
         }}>
           Pas encore de bulletin.
           <div style={{
             marginTop: 10,
-            fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+            fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
             letterSpacing: ".18em", textTransform: "uppercase",
             color: HF.inkFaint,
           }}>
@@ -148,7 +149,7 @@ function App() {
         <div style={{
           padding: "60px 24px",
           textAlign: "center",
-          fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+          fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
           letterSpacing: ".18em", textTransform: "uppercase",
           color: HF.inkFaint,
         }}>
@@ -158,13 +159,13 @@ function App() {
         <div style={{
           padding: "60px 24px",
           textAlign: "center",
-          fontFamily: "'Instrument Serif', serif",
+          fontFamily: "'Newsreader', Georgia, serif",
           fontSize: 22, color: HF.inkSoft,
         }}>
           Pas de bulletin pour aujourd'hui.
           <div style={{
             marginTop: 10,
-            fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+            fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
             letterSpacing: ".18em", textTransform: "uppercase",
             color: HF.inkFaint,
           }}>
@@ -179,18 +180,18 @@ function App() {
         </>
       )}
 
-      <footer style={{
+      <Reveal as="footer" style={{
         marginTop: 40,
         paddingTop: 18,
         borderTop: `1px solid ${HF.hairline}`,
         display: "flex", justifyContent: "space-between",
-        fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+        fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10,
         letterSpacing: ".14em", textTransform: "uppercase",
         color: HF.inkFaint,
       }}>
         <span>Source · Météo-France</span>
         <span>La Météo de Nico · 2026</span>
-      </footer>
+      </Reveal>
     </main>
   )
 }
