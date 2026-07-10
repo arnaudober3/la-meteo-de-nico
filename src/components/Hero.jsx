@@ -2,6 +2,8 @@ import { HF, WEATHER_TINT, tempColor } from '../theme'
 import { vig, LEVEL_META, PHENO_META } from '../vigilance'
 import WeatherIcon from './WeatherIcon'
 import PhenoGlyph from './PhenoGlyph'
+import Reveal from './Reveal'
+import CountUp from './CountUp'
 
 function vigWindow(v) {
   if (v.start && v.end) return `${v.start} → ${v.end}`
@@ -26,7 +28,7 @@ export default function Hero({ day, startDate, vigilance }) {
   const c = v ? vig(v.level) : null
 
   return (
-    <section className="smn-hero" style={{
+    <Reveal as="section" delay={2} className="smn-hero" style={{
       position: "relative",
       background: HF.card,
       border: `1px solid ${HF.hairline}`,
@@ -35,9 +37,11 @@ export default function Hero({ day, startDate, vigilance }) {
       boxShadow: "0 1px 0 rgba(255,255,255,.8) inset, 0 1px 2px rgba(31,26,19,.04), 0 12px 30px -18px rgba(31,26,19,.18)",
       overflow: "hidden",
     }}>
-      <div aria-hidden style={{
-        position: "absolute", inset: 0, pointerEvents: "none",
-        background: `radial-gradient(120% 60% at 10% -10%, ${HF.paperDeep}66, transparent 60%)`,
+      {(shown) => (
+      <>
+      <div aria-hidden className="sky" style={{
+        position: "absolute", inset: "-30%", pointerEvents: "none", zIndex: 0,
+        background: `radial-gradient(420px 240px at 22% 20%, rgba(75,109,156,.16), transparent 70%), radial-gradient(460px 260px at 78% 30%, rgba(195,74,42,.1), transparent 72%), radial-gradient(520px 300px at 60% 90%, rgba(235,229,214,.7), transparent 70%)`,
       }} />
 
       {c && (
@@ -47,13 +51,14 @@ export default function Hero({ day, startDate, vigilance }) {
         }} />
       )}
 
+      <div style={{ position: "relative", zIndex: 1 }}>
       {c && (
         <div className="smn-hero-vigilance" style={{
           position: "relative",
           display: "inline-flex", flexDirection: "column", gap: 6, lineHeight: 1,
           padding: "8px 12px 8px 9px", marginBottom: 19, borderRadius: 14,
           background: c.wash, border: `1px solid ${c.edge}`, color: c.ink,
-          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
           fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", fontWeight: 600,
         }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 9 }}>
@@ -69,7 +74,7 @@ export default function Hero({ day, startDate, vigilance }) {
       <div style={{ position: "relative", display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 24, alignItems: "start" }}>
         <div>
           <div className="smn-hero-eyebrow" style={{
-            fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+            fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
             fontSize: 11, letterSpacing: ".18em", textTransform: "uppercase",
             color: HF.inkFaint, marginBottom: 12,
           }}>
@@ -81,7 +86,7 @@ export default function Hero({ day, startDate, vigilance }) {
           {empty ? (
             <div style={{ paddingTop: 8, paddingBottom: 4 }}>
               <div style={{
-                fontFamily: "'JetBrains Mono', monospace",
+                fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
                 fontSize: 11, letterSpacing: ".18em", textTransform: "uppercase",
                 color: HF.inkFaint,
               }}>
@@ -91,7 +96,7 @@ export default function Hero({ day, startDate, vigilance }) {
           ) : (
             <>
               <div className="smn-hero-headline" style={{
-                fontFamily: "'Instrument Serif', serif",
+                fontFamily: "'Newsreader', Georgia, serif",
                 fontSize: 72, lineHeight: .92, fontWeight: 400,
                 letterSpacing: "-0.02em", color: HF.ink, marginBottom: 4,
               }}>
@@ -107,7 +112,7 @@ export default function Hero({ day, startDate, vigilance }) {
                 {/* Libellé MIN */}
                 <span style={{
                   gridColumn: 1, gridRow: 1, alignSelf: "start", justifySelf: "center",
-                  fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 600,
+                  fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10, fontWeight: 600,
                   letterSpacing: ".18em", textTransform: "uppercase",
                   color: tempColor(day.min),
                   display: "inline-flex", alignItems: "center", gap: 6,
@@ -116,7 +121,7 @@ export default function Hero({ day, startDate, vigilance }) {
                 {/* Libellé MAX */}
                 <span style={{
                   gridColumn: 3, gridRow: 1, alignSelf: "start", justifySelf: "center",
-                  fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 600,
+                  fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10, fontWeight: 600,
                   letterSpacing: ".18em", textTransform: "uppercase",
                   color: tempColor(day.max),
                   display: "inline-flex", alignItems: "center", gap: 6,
@@ -128,18 +133,18 @@ export default function Hero({ day, startDate, vigilance }) {
                 {/* Nombre MIN */}
                 <span className="smn-hero-min" style={{
                   gridColumn: 1, gridRow: 2, alignSelf: "baseline", justifySelf: "center",
-                  fontFamily: "'Instrument Serif', serif",
+                  fontFamily: "'Newsreader', Georgia, serif",
                   fontStyle: "italic", fontSize: 44, lineHeight: 1,
                   color: tempColor(day.min), letterSpacing: "-0.03em",
-                }}>{day.min}°</span>
+                }}><CountUp to={day.min} suffix="°" active={shown} /></span>
 
                 {/* Nombre MAX */}
                 <span className="smn-hero-max" style={{
                   gridColumn: 3, gridRow: 2, alignSelf: "baseline", justifySelf: "center",
-                  fontFamily: "'Instrument Serif', serif",
+                  fontFamily: "'Newsreader', Georgia, serif",
                   fontStyle: "italic", fontSize: 68, lineHeight: 1,
                   color: tempColor(day.max), letterSpacing: "-0.03em",
-                }}>{day.max}°</span>
+                }}><CountUp to={day.max} suffix="°" active={shown} /></span>
               </div>
             </>
           )}
@@ -174,7 +179,7 @@ export default function Hero({ day, startDate, vigilance }) {
           <div style={{ position: "relative", marginTop: 22 }}>
             <div style={{
               display: "flex", justifyContent: "space-between",
-              fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 600,
+              fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10, fontWeight: 600,
               letterSpacing: ".12em", marginBottom: 8,
               textTransform: "uppercase", whiteSpace: "nowrap", gap: 12,
             }}>
@@ -185,11 +190,11 @@ export default function Hero({ day, startDate, vigilance }) {
               height: 8, borderRadius: 999, position: "relative",
               background: `linear-gradient(to right, ${tempColor(day.min)}, ${tempColor((day.min + day.max) / 2)}, ${tempColor(day.max)})`,
             }}>
-              <div style={{
+              <div className="dot" style={{
                 position: "absolute", left: 0, top: -3, width: 14, height: 14, borderRadius: "50%",
                 background: "#fff", border: `2px solid ${tempColor(day.min)}`,
               }} />
-              <div style={{
+              <div className="dot" style={{
                 position: "absolute", right: 0, top: -3, width: 14, height: 14, borderRadius: "50%",
                 background: "#fff", border: `2px solid ${tempColor(day.max)}`,
               }} />
@@ -212,11 +217,11 @@ export default function Hero({ day, startDate, vigilance }) {
                   <WeatherIcon type={p.type} size={38} />
                   <div>
                     <div style={{
-                      fontFamily: "'Instrument Serif', serif",
+                      fontFamily: "'Newsreader', Georgia, serif",
                       fontSize: 22, color: HF.ink, lineHeight: 1,
                     }}>{p.lbl}</div>
                     <div style={{
-                      fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+                      fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
                       color: HF.inkFaint, marginTop: 6, letterSpacing: ".05em",
                     }}>{p.sub}</div>
                   </div>
@@ -230,7 +235,7 @@ export default function Hero({ day, startDate, vigilance }) {
             paddingTop: 16,
             borderTop: `1px solid ${HF.hairline}`,
             display: "flex", gap: 28, flexWrap: "wrap",
-            fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+            fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
             color: HF.inkSoft, letterSpacing: ".04em",
           }}>
             {day.reliability != null && (
@@ -241,14 +246,17 @@ export default function Hero({ day, startDate, vigilance }) {
                   color: day.reliability >= 80 ? '#4a9e6b'
                        : day.reliability >= 60 ? '#c48a2a'
                        : '#c0442a',
-                }}>{day.reliability}%</span>
+                }}><CountUp to={day.reliability} suffix="%" active={shown} /></span>
               </span>
             )}
-            <span><span style={{ color: HF.inkFaint }}>Précipitations</span>  {day.pop}%</span>
-            <span><span style={{ color: HF.inkFaint }}>Vent</span>  {day.wind} km/h{day.windDir ? ` ${day.windDir}` : ''}</span>
+            <span><span style={{ color: HF.inkFaint }}>Précipitations</span>  <CountUp to={day.pop} suffix="%" active={shown} /></span>
+            <span><span style={{ color: HF.inkFaint }}>Vent</span>  <CountUp to={day.wind} suffix=" km/h" active={shown} />{day.windDir ? ` ${day.windDir}` : ''}</span>
           </div>
         </>
       )}
-    </section>
+      </div>
+      </>
+      )}
+    </Reveal>
   )
 }

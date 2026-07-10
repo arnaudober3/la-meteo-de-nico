@@ -11,8 +11,8 @@ export const T = {
   accent: '#c34a2a',
   cool: '#4b6d9c',
   inputBg: '#ffffff',
-  serif: "'Instrument Serif', 'Iowan Old Style', Georgia, serif",
-  mono: "'JetBrains Mono', ui-monospace, monospace",
+  serif: "'Newsreader', Georgia, serif",
+  mono: "'IBM Plex Mono', ui-monospace, monospace",
   sans: "system-ui, -apple-system, 'Segoe UI', sans-serif",
 }
 

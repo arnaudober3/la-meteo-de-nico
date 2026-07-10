@@ -1,8 +1,9 @@
 import { HF } from '../theme'
+import Reveal from './Reveal'
 
 export default function Advice({ text }) {
   return (
-    <section style={{
+    <Reveal as="section" style={{
       marginTop: 22,
       display: "grid",
       gridTemplateColumns: "auto 1fr",
@@ -16,23 +17,23 @@ export default function Advice({ text }) {
         width: 36, height: 36, borderRadius: "50%",
         background: HF.ink, color: HF.paper,
         display: "grid", placeItems: "center",
-        fontFamily: "'Instrument Serif', serif", fontStyle: "italic",
+        fontFamily: "'Newsreader', Georgia, serif", fontStyle: "italic",
         fontSize: 20,
       }}>N</div>
       <div>
         <div style={{
-          fontFamily: "'JetBrains Mono', monospace",
+          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
           fontSize: 10, letterSpacing: ".18em", textTransform: "uppercase",
           color: HF.inkFaint, marginBottom: 6,
         }}>Note de Nicolas</div>
         <div style={{
-          fontFamily: "'Instrument Serif', serif",
+          fontFamily: "'Newsreader', Georgia, serif",
           fontSize: 19, lineHeight: 1.35,
           color: HF.ink, letterSpacing: "-.005em",
         }}>
           {text}
         </div>
       </div>
-    </section>
+    </Reveal>
   )
 }

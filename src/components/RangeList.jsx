@@ -1,5 +1,7 @@
 import { HF, tempColor } from '../theme'
 import WeatherIcon from './WeatherIcon'
+import Reveal from './Reveal'
+import CountUp from './CountUp'
 
 const FR_MONTHS = ['JAN', 'FÉV', 'MAR', 'AVR', 'MAI', 'JUIN', 'JUIL', 'AOÛT', 'SEPT', 'OCT', 'NOV', 'DÉC']
 
@@ -23,24 +25,24 @@ export default function RangeList({ days, startDate }) {
 
   return (
     <section style={{ marginTop: 26 }}>
-      <header style={{
+      <Reveal as="header" delay={3} style={{
         display: "flex", alignItems: "baseline", justifyContent: "space-between",
         marginBottom: 18,
       }}>
         <h2 style={{
           margin: 0,
-          fontFamily: "'Instrument Serif', serif",
+          fontFamily: "'Newsreader', Georgia, serif",
           fontSize: 28, fontWeight: 400, letterSpacing: "-0.01em", color: HF.ink,
         }}>Les 6 jours suivants</h2>
         {filledDays.length > 0 && (
           <span style={{
-            fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+            fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
             letterSpacing: ".14em", textTransform: "uppercase", color: HF.inkFaint,
           }}>
             {weekMin}° → {weekMax}°
           </span>
         )}
-      </header>
+      </Reveal>
 
       <div style={{
         position: "relative",
@@ -56,7 +58,7 @@ export default function RangeList({ days, startDate }) {
           padding: "12px 20px",
           borderBottom: `1px solid ${HF.hairline}`,
           background: HF.paperDeep + "55",
-          fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+          fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10,
           letterSpacing: ".14em", textTransform: "uppercase", color: HF.inkFaint,
         }}>
           <span>Jour</span>
@@ -82,27 +84,31 @@ export default function RangeList({ days, startDate }) {
           const width = empty ? 0 : ((d.max - d.min) / span) * 100
 
           return (
-            <div key={i} className="smn-range-row" style={{
+            <Reveal key={i} delaySeconds={Number((i * 0.05).toFixed(2))} className="smn-range-row" style={{
               display: "grid",
               gridTemplateColumns: "120px 36px 130px 1fr 76px",
               alignItems: "center",
               padding: "12px 20px",
               borderBottom: i === days.length - 1 ? "none" : `1px solid ${HF.hairline}`,
-              opacity: empty ? 0.45 : 1,
+              // Empty rows keep their dimmed look; the reveal fade drives opacity
+              // for filled rows, so only pin opacity when the row is empty.
+              ...(empty ? { opacity: 0.45 } : null),
             }}>
+              {(shown) => (
+              <>
               <div>
                 <div style={{
-                  fontFamily: "'Instrument Serif', serif",
+                  fontFamily: "'Newsreader', Georgia, serif",
                   fontSize: 22, color: HF.ink, lineHeight: 1,
                   fontStyle: "italic",
                 }}>{d.day.charAt(0) + d.day.slice(1).toLowerCase()}.</div>
                 <div style={{
-                  fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+                  fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
                   color: HF.inkFaint, marginTop: 4, letterSpacing: ".06em",
                 }}>{String(d.date).padStart(2, "0")} {monthLabel(startDate, i)}</div>
                 {d.reliability != null && (
                   <div className="smn-range-rel-mobile" style={{
-                    fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+                    fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10,
                     letterSpacing: ".08em", marginTop: 5,
                     color: d.reliability >= 80 ? '#4a9e6b'
                          : d.reliability >= 60 ? '#c48a2a'
@@ -118,18 +124,18 @@ export default function RangeList({ days, startDate }) {
               <div className="smn-range-condition">
                 {empty ? (
                   <div style={{
-                    fontFamily: "'JetBrains Mono', monospace",
+                    fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
                     fontSize: 12, color: HF.inkFaint, letterSpacing: ".08em",
                   }}>—</div>
                 ) : (
                   <>
                     <div style={{
-                      fontFamily: "'Instrument Serif', serif",
+                      fontFamily: "'Newsreader', Georgia, serif",
                       fontSize: 18, color: HF.ink, lineHeight: 1.2,
                     }}>{d.cond}</div>
                     {d.reliability != null && (
                       <div style={{
-                        fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+                        fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10,
                         letterSpacing: ".1em", marginTop: 4,
                         color: d.reliability >= 80 ? '#4a9e6b'
                              : d.reliability >= 60 ? '#c48a2a'
@@ -155,7 +161,7 @@ export default function RangeList({ days, startDate }) {
                   )
                 })}
                 {!empty && (
-                  <div style={{
+                  <div className="bar-fill" style={{
                     position: "absolute", top: 0, bottom: 0,
                     left: `${left}%`, width: `${width}%`,
                     background: `linear-gradient(to right, ${tempColor(d.min)}, ${tempColor(d.max)})`,
@@ -167,20 +173,22 @@ export default function RangeList({ days, startDate }) {
 
               <div style={{
                 display: "flex", justifyContent: "flex-end", gap: 6,
-                fontFamily: "'Instrument Serif', serif", fontStyle: "italic",
+                fontFamily: "'Newsreader', Georgia, serif", fontStyle: "italic",
                 fontSize: 19, lineHeight: 1,
               }}>
                 {empty ? (
                   <span style={{ color: HF.inkFaint, fontSize: 14 }}>—</span>
                 ) : (
                   <>
-                    <span style={{ color: tempColor(d.min), opacity: .9 }}>{d.min}°</span>
+                    <span style={{ color: tempColor(d.min), opacity: .9 }}><CountUp to={d.min} suffix="°" active={shown} /></span>
                     <span style={{ color: HF.inkFaint }}>/</span>
-                    <span style={{ color: tempColor(d.max) }}>{d.max}°</span>
+                    <span style={{ color: tempColor(d.max) }}><CountUp to={d.max} suffix="°" active={shown} /></span>
                   </>
                 )}
               </div>
-            </div>
+              </>
+              )}
+            </Reveal>
           )
         })}
       </div>

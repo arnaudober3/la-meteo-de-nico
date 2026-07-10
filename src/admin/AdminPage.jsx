@@ -106,7 +106,7 @@ function AdminGate() {
           minHeight: '100vh',
           display: 'grid',
           placeItems: 'center',
-          fontFamily: "'JetBrains Mono', monospace",
+          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
           fontSize: 11,
           letterSpacing: '.18em',
           textTransform: 'uppercase',
