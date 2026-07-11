@@ -18,7 +18,7 @@ export default function Advice({ text }) {
         background: HF.ink, color: HF.paper,
         display: "grid", placeItems: "center",
         fontFamily: "'Newsreader', Georgia, serif", fontStyle: "italic",
-        fontSize: 20,
+        fontSize: 20, lineHeight: 2,
       }}>N</div>
       <div>
         <div style={{
