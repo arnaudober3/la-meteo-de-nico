@@ -4,6 +4,7 @@ import './styles.css'
 import AdminProvider from './AdminProvider'
 import { useAdmin } from './useAdmin'
 import { T, themeStyle } from './theme'
+import Reveal from '../components/Reveal'
 import AdminHeader from './components/AdminHeader'
 import SaveBar from './components/SaveBar'
 import DayPicker from './components/DayPicker'
@@ -82,7 +83,11 @@ function AdminLayout() {
         }}
       >
         <DayPicker selectedId={selectedId} onSelect={handleSelect} />
-        <section className="adm-editor-section" style={{ overflow: 'auto', background: T.bg }}>
+        <Reveal
+          as="section"
+          className="adm-editor-section"
+          style={{ overflow: 'auto', background: T.bg }}
+        >
           {selectedId === '__vigilance' ? (
             <VigilanceEditor />
           ) : selectedId === '__advice' ? (
@@ -90,7 +95,7 @@ function AdminLayout() {
           ) : (
             <DayEditor day={day} />
           )}
-        </section>
+        </Reveal>
       </div>
     </div>
   )
