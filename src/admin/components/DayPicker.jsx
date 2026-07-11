@@ -1,3 +1,4 @@
+import Reveal from '../../components/Reveal'
 import WeatherIcon from '../WeatherIcon'
 import { T } from '../theme'
 import { useAdmin } from '../useAdmin'
@@ -19,7 +20,7 @@ const BUTTON_BASE = {
   textAlign: 'left',
   font: 'inherit',
   position: 'relative',
-  transition: 'background .12s',
+  transition: 'background .12s, opacity .8s cubic-bezier(0.2, 0.75, 0.25, 1), transform .8s cubic-bezier(0.2, 0.75, 0.25, 1)',
 }
 
 function SelectedBar() {
@@ -53,13 +54,15 @@ export default function DayPicker({ selectedId, onSelect }) {
         overflow: 'auto',
       }}
     >
-      <div style={{ ...SECTION_LABEL_STYLE, padding: '0 8px 10px' }}>7 prochains jours</div>
+      <Reveal delaySeconds={0} style={{ ...SECTION_LABEL_STYLE, padding: '0 8px 10px' }}>7 prochains jours</Reveal>
 
       {state.days.map((d, i) => {
         const sel = d.id === selectedId
         return (
-          <button
+          <Reveal
+            as="button"
             key={d.id}
+            delaySeconds={(i + 1) * 0.05}
             type="button"
             onClick={() => onSelect(d.id)}
             style={{
@@ -143,12 +146,14 @@ export default function DayPicker({ selectedId, onSelect }) {
                   </>
               }
             </div>
-          </button>
+          </Reveal>
         )
       })}
 
-      <div style={{ ...SECTION_LABEL_STYLE, padding: '20px 8px 10px' }}>Autres</div>
-      <button
+      <Reveal delaySeconds={8 * 0.05} style={{ ...SECTION_LABEL_STYLE, padding: '20px 8px 10px' }}>Autres</Reveal>
+      <Reveal
+        as="button"
+        delaySeconds={9 * 0.05}
         type="button"
         onClick={() => onSelect('__vigilance')}
         style={{
@@ -167,8 +172,10 @@ export default function DayPicker({ selectedId, onSelect }) {
       >
         {selectedId === '__vigilance' && <SelectedBar />}
         ⚠️ Vigilance
-      </button>
-      <button
+      </Reveal>
+      <Reveal
+        as="button"
+        delaySeconds={10 * 0.05}
         type="button"
         onClick={() => onSelect('__advice')}
         style={{
@@ -187,7 +194,7 @@ export default function DayPicker({ selectedId, onSelect }) {
       >
         {selectedId === '__advice' && <SelectedBar />}
         💬 Note de Nicolas
-      </button>
+      </Reveal>
     </aside>
   )
 }
