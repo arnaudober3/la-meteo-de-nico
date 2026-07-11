@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { HF } from './theme'
+import Reveal from './components/Reveal'
 
 function NotFoundPage() {
   const navigate = useNavigate()
@@ -14,7 +15,7 @@ function NotFoundPage() {
       display: "flex",
       flexDirection: "column",
     }}>
-      <header style={{
+      <Reveal as="header" delay={1} style={{
         display: "flex", alignItems: "baseline", justifyContent: "space-between",
         gap: 16,
         marginBottom: 22,
@@ -23,20 +24,20 @@ function NotFoundPage() {
       }}>
         <div>
           <div style={{
-            fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+            fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10,
             letterSpacing: ".22em", textTransform: "uppercase",
             color: HF.inkFaint, marginBottom: 6,
           }}>Bulletin local · Nicolas</div>
           <h1 style={{
             margin: 0,
-            fontFamily: "'Instrument Serif', serif",
+            fontFamily: "'Newsreader', Georgia, serif",
             fontSize: 36, fontWeight: 400, letterSpacing: "-0.02em",
             color: HF.ink, whiteSpace: "nowrap",
           }}>
             Mulhouse, <span style={{ fontStyle: "italic", color: HF.inkSoft }}>Haut-Rhin</span>
           </h1>
         </div>
-      </header>
+      </Reveal>
 
       <div style={{
         flex: 1,
@@ -48,26 +49,26 @@ function NotFoundPage() {
         gap: 16,
         padding: "60px 0",
       }}>
-        <div style={{
-          fontFamily: "'JetBrains Mono', monospace",
+        <Reveal delay={1} style={{
+          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
           fontSize: 10,
           letterSpacing: ".22em",
           textTransform: "uppercase",
           color: HF.inkFaint,
-        }}>Erreur · 404</div>
+        }}>Erreur · 404</Reveal>
 
-        <h2 style={{
+        <Reveal as="h2" delay={2} style={{
           margin: 0,
-          fontFamily: "'Instrument Serif', serif",
+          fontFamily: "'Newsreader', Georgia, serif",
           fontSize: 42, fontWeight: 400, letterSpacing: "-0.02em",
           color: HF.ink,
         }}>
           Page <span style={{ fontStyle: "italic", color: HF.inkSoft }}>introuvable</span>
-        </h2>
+        </Reveal>
 
-        <p style={{
+        <Reveal as="p" delay={3} style={{
           margin: 0,
-          fontFamily: "'JetBrains Mono', monospace",
+          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
           fontSize: 12,
           letterSpacing: ".04em",
           color: HF.inkSoft,
@@ -75,41 +76,43 @@ function NotFoundPage() {
           lineHeight: 1.7,
         }}>
           Cette page s'est évaporée comme la brume matinale sur le Rhin.
-        </p>
+        </Reveal>
 
-        <button
-          onClick={() => navigate('/')}
-          style={{
-            marginTop: 12,
-            padding: "10px 24px",
-            background: "transparent",
-            border: `1px solid ${HF.hairline}`,
-            borderRadius: 2,
-            fontFamily: "'JetBrains Mono', monospace",
-            fontSize: 10,
-            letterSpacing: ".18em",
-            textTransform: "uppercase",
-            color: HF.inkSoft,
-            cursor: "pointer",
-          }}
-          onMouseEnter={e => e.target.style.color = HF.ink}
-          onMouseLeave={e => e.target.style.color = HF.inkSoft}
-        >
-          Retour aux prévisions
-        </button>
+        <Reveal delay={4}>
+          <button
+            onClick={() => navigate('/')}
+            style={{
+              marginTop: 12,
+              padding: "10px 24px",
+              background: "transparent",
+              border: `1px solid ${HF.hairline}`,
+              borderRadius: 2,
+              fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
+              fontSize: 10,
+              letterSpacing: ".18em",
+              textTransform: "uppercase",
+              color: HF.inkSoft,
+              cursor: "pointer",
+            }}
+            onMouseEnter={e => e.target.style.color = HF.ink}
+            onMouseLeave={e => e.target.style.color = HF.inkSoft}
+          >
+            Retour aux prévisions
+          </button>
+        </Reveal>
       </div>
 
-      <footer style={{
+      <Reveal as="footer" style={{
         paddingTop: 18,
         borderTop: `1px solid ${HF.hairline}`,
         display: "flex", justifyContent: "space-between",
-        fontFamily: "'JetBrains Mono', monospace", fontSize: 10,
+        fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10,
         letterSpacing: ".14em", textTransform: "uppercase",
         color: HF.inkFaint,
       }}>
         <span>Source · Météo-France</span>
         <span>La Météo de Nico · 2026</span>
-      </footer>
+      </Reveal>
     </main>
   )
 }

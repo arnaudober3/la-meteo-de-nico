@@ -1,8 +1,10 @@
+import Reveal from '../../components/Reveal'
 import { T } from '../theme'
 
 export default function AdminHeader({ title, subtitle, children }) {
   return (
-    <header
+    <Reveal
+      as="header"
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -50,6 +52,6 @@ export default function AdminHeader({ title, subtitle, children }) {
         )}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', flex: 1, gap: 10 }}>{children}</div>
-    </header>
+    </Reveal>
   )
 }

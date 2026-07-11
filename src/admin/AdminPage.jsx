@@ -4,6 +4,7 @@ import './styles.css'
 import AdminProvider from './AdminProvider'
 import { useAdmin } from './useAdmin'
 import { T, themeStyle } from './theme'
+import Reveal from '../components/Reveal'
 import AdminHeader from './components/AdminHeader'
 import SaveBar from './components/SaveBar'
 import DayPicker from './components/DayPicker'
@@ -16,7 +17,17 @@ function AdminLayout() {
   const { state, save, dirty } = useAdmin()
   const [selectedId, setSelectedId] = useState(state.days[0].id)
   const [mobileView, setMobileView] = useState('list')
+  // Bumped on each mobile open to remount (and re-reveal) the editor section.
+  const [editorRevealKey, setEditorRevealKey] = useState(0)
   const navigate = useNavigate()
+
+  // On mobile (<=720px) the editor is a separate view that slides in over the
+  // day list, so it should replay its entrance animation each time it opens.
+  // On desktop both panels are always visible, so it reveals only once.
+  const isMobileViewport = () =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(max-width: 720px)').matches
 
   function handleLogout() {
     clearToken()
@@ -30,6 +41,7 @@ function AdminLayout() {
   const handleSelect = (id) => {
     setSelectedId(id)
     setMobileView('edit')
+    if (isMobileViewport()) setEditorRevealKey((k) => k + 1)
   }
 
   return (
@@ -82,7 +94,12 @@ function AdminLayout() {
         }}
       >
         <DayPicker selectedId={selectedId} onSelect={handleSelect} />
-        <section className="adm-editor-section" style={{ overflow: 'auto', background: T.bg }}>
+        <Reveal
+          key={editorRevealKey}
+          as="section"
+          className="adm-editor-section"
+          style={{ overflow: 'auto', background: T.bg }}
+        >
           {selectedId === '__vigilance' ? (
             <VigilanceEditor />
           ) : selectedId === '__advice' ? (
@@ -90,7 +107,7 @@ function AdminLayout() {
           ) : (
             <DayEditor day={day} />
           )}
-        </section>
+        </Reveal>
       </div>
     </div>
   )
@@ -106,7 +123,7 @@ function AdminGate() {
           minHeight: '100vh',
           display: 'grid',
           placeItems: 'center',
-          fontFamily: "'JetBrains Mono', monospace",
+          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
           fontSize: 11,
           letterSpacing: '.18em',
           textTransform: 'uppercase',
