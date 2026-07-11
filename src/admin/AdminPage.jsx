@@ -17,7 +17,17 @@ function AdminLayout() {
   const { state, save, dirty } = useAdmin()
   const [selectedId, setSelectedId] = useState(state.days[0].id)
   const [mobileView, setMobileView] = useState('list')
+  // Bumped on each mobile open to remount (and re-reveal) the editor section.
+  const [editorRevealKey, setEditorRevealKey] = useState(0)
   const navigate = useNavigate()
+
+  // On mobile (<=720px) the editor is a separate view that slides in over the
+  // day list, so it should replay its entrance animation each time it opens.
+  // On desktop both panels are always visible, so it reveals only once.
+  const isMobileViewport = () =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(max-width: 720px)').matches
 
   function handleLogout() {
     clearToken()
@@ -31,6 +41,7 @@ function AdminLayout() {
   const handleSelect = (id) => {
     setSelectedId(id)
     setMobileView('edit')
+    if (isMobileViewport()) setEditorRevealKey((k) => k + 1)
   }
 
   return (
@@ -84,6 +95,7 @@ function AdminLayout() {
       >
         <DayPicker selectedId={selectedId} onSelect={handleSelect} />
         <Reveal
+          key={editorRevealKey}
           as="section"
           className="adm-editor-section"
           style={{ overflow: 'auto', background: T.bg }}

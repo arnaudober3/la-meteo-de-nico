@@ -37,7 +37,8 @@ describe('AdminPage editor section', () => {
     expect(section).toContainElement(heading)
   })
 
-  it('swaps editor content on selection change while the section stays mounted (no re-reveal)', async () => {
+  it('swaps editor content on selection change while the section stays mounted (no re-reveal) on desktop', async () => {
+    // Default test matchMedia reports no match, i.e. a desktop viewport.
     const { container } = renderPage()
 
     await screen.findByText('Édition')
@@ -53,5 +54,46 @@ describe('AdminPage editor section', () => {
     const sectionAfter = container.querySelector('section.adm-editor-section')
     expect(sectionAfter).toBe(section)
     expect(sectionAfter).toContainElement(screen.getByRole('heading', { name: 'Note de Nicolas' }))
+  })
+
+  it('remounts the editor section on mobile so it re-reveals each time it opens', async () => {
+    // Simulate a mobile viewport (<=720px): opening a day swaps the list out for
+    // the editor, so the editor should replay its entrance animation on open.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ status: 404, ok: false, json: async () => null }),
+    )
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockImplementation((query) => ({
+        matches: query === '(max-width: 720px)',
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    )
+
+    const { container } = render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <AdminPage />
+      </MemoryRouter>,
+    )
+
+    await screen.findByText('Édition')
+    const section = container.querySelector('section.adm-editor-section')
+
+    fireEvent.click(screen.getByRole('button', { name: /Note de Nicolas/ }))
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Note de Nicolas' })).toBeInTheDocument(),
+    )
+
+    // A different section element — it remounted, replaying the reveal.
+    const sectionAfter = container.querySelector('section.adm-editor-section')
+    expect(sectionAfter).not.toBe(section)
+    expect(sectionAfter).toHaveClass('reveal')
   })
 })
