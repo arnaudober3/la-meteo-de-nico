@@ -120,16 +120,16 @@ function App() {
       </Reveal>
 
       {status === 'error' ? (
-        <div style={{
+        <Reveal style={{
           padding: "60px 24px",
           textAlign: "center",
           fontFamily: "'Newsreader', Georgia, serif",
           fontSize: 20, color: HF.inkSoft,
         }}>
           Impossible de charger les prévisions.
-        </div>
+        </Reveal>
       ) : status === 'empty' ? (
-        <div style={{
+        <Reveal style={{
           padding: "60px 24px",
           textAlign: "center",
           fontFamily: "'Newsreader', Georgia, serif",
@@ -144,9 +144,9 @@ function App() {
           }}>
             Revenez bientôt
           </div>
-        </div>
+        </Reveal>
       ) : status === 'loading' ? (
-        <div style={{
+        <Reveal style={{
           padding: "60px 24px",
           textAlign: "center",
           fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
@@ -154,9 +154,9 @@ function App() {
           color: HF.inkFaint,
         }}>
           Chargement…
-        </div>
+        </Reveal>
       ) : !today ? (
-        <div style={{
+        <Reveal style={{
           padding: "60px 24px",
           textAlign: "center",
           fontFamily: "'Newsreader', Georgia, serif",
@@ -171,7 +171,7 @@ function App() {
           }}>
             Revenez bientôt
           </div>
-        </div>
+        </Reveal>
       ) : (
         <>
           <Hero day={today} startDate={effectiveStartDate} vigilance={forecast.vigilance} />
