@@ -34,14 +34,14 @@ export default function Hero({ day, startDate, vigilance }) {
       border: `1px solid ${HF.hairline}`,
       borderRadius: 18,
       padding: "28px 30px",
-      boxShadow: "0 1px 0 rgba(255,255,255,.8) inset, 0 1px 2px rgba(31,26,19,.04), 0 12px 30px -18px rgba(31,26,19,.18)",
+      boxShadow: "0 1px 0 var(--c-card-hi) inset, 0 1px 2px rgba(31,26,19,.04), 0 12px 30px -18px rgba(31,26,19,.18)",
       overflow: "hidden",
     }}>
       {(shown) => (
       <>
       <div aria-hidden className="sky" style={{
         position: "absolute", inset: "-30%", pointerEvents: "none", zIndex: 0,
-        background: `radial-gradient(420px 240px at 22% 20%, rgba(75,109,156,.16), transparent 70%), radial-gradient(460px 260px at 78% 30%, rgba(195,74,42,.1), transparent 72%), radial-gradient(520px 300px at 60% 90%, rgba(235,229,214,.7), transparent 70%)`,
+        background: `radial-gradient(420px 240px at 22% 20%, rgba(75,109,156,.16), transparent 70%), radial-gradient(460px 260px at 78% 30%, rgba(195,74,42,.1), transparent 72%), radial-gradient(520px 300px at 60% 90%, var(--c-hero-glow), transparent 70%)`,
       }} />
 
       {c && (

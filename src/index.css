@@ -1,3 +1,104 @@
+/* ── Theme tokens ────────────────────────────────────────────────
+   :root holds the light palette (identical to the previous hard-coded
+   values). [data-theme="dark"] on <html> (set by ThemeProvider) swaps
+   in the dark palette. Every surface color reads from these vars so a
+   single attribute repaints the whole public site. Light mode stays
+   pixel-identical to before. */
+:root {
+  --c-paper:      #f4efe4;
+  --c-paper-deep: #ebe5d6;
+  /* Soft variant of paper-deep used by the ambient body gradient
+     (was #ebe5d680 = paper-deep at ~50% alpha). */
+  --c-paper-deep-soft: rgba(235, 229, 214, 0.5);
+  --c-card:       #fbf8f0;
+  --c-ink:        #1f1a13;
+  --c-ink-soft:   rgba(31, 26, 19, 0.62);
+  --c-ink-faint:  rgba(31, 26, 19, 0.38);
+  --c-hairline:   rgba(31, 26, 19, 0.14);
+  --c-warm:       #c34a2a;
+  --c-cool:       #4b6d9c;
+
+  /* Weather tints — light pastel backdrops behind dark ink. */
+  --c-tint-sun:      #fdf0c7;
+  --c-tint-partly:   #e7e2d6;
+  --c-tint-cloud:    #e8e4dc;
+  --c-tint-rain:     #d9e4f0;
+  --c-tint-downpour: #c5d8ee;
+  --c-tint-storm:    #bcc5d8;
+  --c-tint-drizzle:  #ddeef8;
+  --c-tint-snow:     #dce8f5;
+  --c-tint-sleet:    #d0dff0;
+  --c-tint-fog:      #e0dcd5;
+  --c-tint-hail:     #c8d8ec;
+
+  /* Hero card ambient glow (third sky stop) + inset top highlight. Kept as
+     tokens so the dark card doesn't show a bright cream blob / white edge. */
+  --c-hero-glow: rgba(235, 229, 214, 0.7);
+  --c-card-hi:   rgba(255, 255, 255, 0.8);
+
+  /* Vigilance banner palette (light). Mirrors the former hard-coded oklch
+     values from vigilance.js so the banner is pixel-identical in light mode. */
+  --c-vig-jaune-dot:   oklch(0.80 0.10 84);
+  --c-vig-jaune-ink:   oklch(0.47 0.075 72);
+  --c-vig-jaune-wash:  oklch(0.935 0.045 88);
+  --c-vig-jaune-edge:  oklch(0.83 0.085 84);
+  --c-vig-orange-dot:  oklch(0.69 0.125 52);
+  --c-vig-orange-ink:  oklch(0.45 0.105 46);
+  --c-vig-orange-wash: oklch(0.915 0.06 62);
+  --c-vig-orange-edge: oklch(0.74 0.11 52);
+  --c-vig-rouge-dot:   oklch(0.56 0.145 30);
+  --c-vig-rouge-ink:   oklch(0.43 0.13 30);
+  --c-vig-rouge-wash:  oklch(0.895 0.065 38);
+  --c-vig-rouge-edge:  oklch(0.63 0.14 30);
+}
+
+:root[data-theme="dark"] {
+  --c-paper:      #14110b;
+  --c-paper-deep: #1c1810;
+  --c-paper-deep-soft: rgba(28, 24, 16, 0.5);
+  --c-card:       #201b12;
+  --c-ink:        #ece5d6;
+  --c-ink-soft:   rgba(236, 229, 214, 0.64);
+  --c-ink-faint:  rgba(236, 229, 214, 0.40);
+  --c-hairline:   rgba(236, 229, 214, 0.16);
+  --c-warm:       #e0693f;
+  --c-cool:       #89a6cd;
+
+  /* Weather tints — desaturated/darkened, each keeping its hue and
+     readable behind the light ink. */
+  --c-tint-sun:      #2e2713;
+  --c-tint-partly:   #231f16;
+  --c-tint-cloud:    #22201a;
+  --c-tint-rain:     #17202e;
+  --c-tint-downpour: #141d2c;
+  --c-tint-storm:    #1a1f28;
+  --c-tint-drizzle:  #16212c;
+  --c-tint-snow:     #182430;
+  --c-tint-sleet:    #151f2c;
+  --c-tint-fog:      #211e18;
+  --c-tint-hail:     #16202c;
+
+  /* Dark card glow: a faint warm lift matching the card, not the light cream
+     blob. Inset highlight nearly disappears (no bright top edge on dark). */
+  --c-hero-glow: rgba(72, 62, 40, 0.45);
+  --c-card-hi:   rgba(236, 229, 214, 0.05);
+
+  /* Vigilance banner palette (dark): washes drop to deep tinted surfaces,
+     ink lifts to light, edge/dot stay saturated accents — hue preserved. */
+  --c-vig-jaune-dot:   oklch(0.80 0.11 84);
+  --c-vig-jaune-ink:   oklch(0.86 0.09 88);
+  --c-vig-jaune-wash:  oklch(0.30 0.045 88);
+  --c-vig-jaune-edge:  oklch(0.50 0.08 84);
+  --c-vig-orange-dot:  oklch(0.72 0.13 52);
+  --c-vig-orange-ink:  oklch(0.82 0.11 60);
+  --c-vig-orange-wash: oklch(0.31 0.055 55);
+  --c-vig-orange-edge: oklch(0.52 0.11 52);
+  --c-vig-rouge-dot:   oklch(0.64 0.15 30);
+  --c-vig-rouge-ink:   oklch(0.80 0.12 32);
+  --c-vig-rouge-wash:  oklch(0.31 0.06 33);
+  --c-vig-rouge-edge:  oklch(0.55 0.13 30);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -9,11 +110,11 @@ html, body {
 }
 
 body {
-  background: #f4efe4;
+  background: var(--c-paper);
   background-image:
-    radial-gradient(1200px 600px at 80% -100px, #ebe5d6, transparent),
-    radial-gradient(900px 500px at -10% 100%, #ebe5d680, transparent);
-  color: #1f1a13;
+    radial-gradient(1200px 600px at 80% -100px, var(--c-paper-deep), transparent),
+    radial-gradient(900px 500px at -10% 100%, var(--c-paper-deep-soft), transparent);
+  color: var(--c-ink);
   font-family: "Newsreader", Georgia, serif;
   -webkit-font-smoothing: antialiased;
   -webkit-print-color-adjust: exact;
@@ -88,8 +189,56 @@ body {
 }
 
 @media print {
+  /* Print always uses the light palette regardless of the active theme.
+     Component surfaces read var(--c-card)/var(--c-tint-*) inline, and
+     :root[data-theme="dark"] still applies under print, so redeclare
+     every --c-* token to its light :root value here — otherwise a
+     dark-mode page prints dark card/tint boxes on light paper. */
+  :root, :root[data-theme="dark"] {
+    --c-paper:      #f4efe4;
+    --c-paper-deep: #ebe5d6;
+    --c-paper-deep-soft: rgba(235, 229, 214, 0.5);
+    --c-card:       #fbf8f0;
+    --c-ink:        #1f1a13;
+    --c-ink-soft:   rgba(31, 26, 19, 0.62);
+    --c-ink-faint:  rgba(31, 26, 19, 0.38);
+    --c-hairline:   rgba(31, 26, 19, 0.14);
+    --c-warm:       #c34a2a;
+    --c-cool:       #4b6d9c;
+
+    --c-tint-sun:      #fdf0c7;
+    --c-tint-partly:   #e7e2d6;
+    --c-tint-cloud:    #e8e4dc;
+    --c-tint-rain:     #d9e4f0;
+    --c-tint-downpour: #c5d8ee;
+    --c-tint-storm:    #bcc5d8;
+    --c-tint-drizzle:  #ddeef8;
+    --c-tint-snow:     #dce8f5;
+    --c-tint-sleet:    #d0dff0;
+    --c-tint-fog:      #e0dcd5;
+    --c-tint-hail:     #c8d8ec;
+
+    --c-hero-glow: rgba(235, 229, 214, 0.7);
+    --c-card-hi:   rgba(255, 255, 255, 0.8);
+
+    --c-vig-jaune-dot:   oklch(0.80 0.10 84);
+    --c-vig-jaune-ink:   oklch(0.47 0.075 72);
+    --c-vig-jaune-wash:  oklch(0.935 0.045 88);
+    --c-vig-jaune-edge:  oklch(0.83 0.085 84);
+    --c-vig-orange-dot:  oklch(0.69 0.125 52);
+    --c-vig-orange-ink:  oklch(0.45 0.105 46);
+    --c-vig-orange-wash: oklch(0.915 0.06 62);
+    --c-vig-orange-edge: oklch(0.74 0.11 52);
+    --c-vig-rouge-dot:   oklch(0.56 0.145 30);
+    --c-vig-rouge-ink:   oklch(0.43 0.13 30);
+    --c-vig-rouge-wash:  oklch(0.895 0.065 38);
+    --c-vig-rouge-edge:  oklch(0.63 0.14 30);
+  }
+  /* Belt-and-braces: keep the page frame light even if the vars above
+     are ever overridden. */
   html, body {
     background: #f4efe4 !important;
+    color: #1f1a13 !important;
   }
   section, header, footer {
     break-inside: avoid;

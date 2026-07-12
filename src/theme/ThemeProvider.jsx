@@ -117,3 +117,15 @@ export function useTheme() {
   }
   return context
 }
+
+/**
+ * Non-throwing read of the resolved theme ('light' | 'dark'). Unlike useTheme,
+ * this degrades to 'light' when there is no ThemeProvider above it, so shared
+ * leaf components (e.g. inline-SVG icons that must pick theme-aware colors)
+ * can be rendered in isolation — in Storybook or provider-less unit tests —
+ * without crashing. Inside a provider it is fully reactive to theme changes.
+ */
+export function useResolvedTheme() {
+  const context = useContext(ThemeContext)
+  return context === null ? 'light' : context.resolved
+}
