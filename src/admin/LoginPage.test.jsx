@@ -2,14 +2,17 @@ import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import LoginPage from './LoginPage'
+import { ThemeProvider } from '../theme/ThemeProvider'
 
 // Reveal's visibility guarantees (reduced-motion / no-IntersectionObserver)
 // are covered once in src/components/Reveal.test.jsx — not repeated per page.
 function renderPage() {
   return render(
-    <MemoryRouter initialEntries={['/admin/login']}>
-      <LoginPage />
-    </MemoryRouter>,
+    <ThemeProvider>
+      <MemoryRouter initialEntries={['/admin/login']}>
+        <LoginPage />
+      </MemoryRouter>
+    </ThemeProvider>,
   )
 }
 
@@ -29,6 +32,11 @@ describe('LoginPage', () => {
     expect(
       screen.getByRole('button', { name: 'Se connecter' }),
     ).toBeInTheDocument()
+  })
+
+  it('renders a theme toggle button so the login surface can switch themes', () => {
+    renderPage()
+    expect(screen.getByRole('button', { name: /Thème/ })).toBeInTheDocument()
   })
 
   it('disables the submit button when username/password are empty', () => {
