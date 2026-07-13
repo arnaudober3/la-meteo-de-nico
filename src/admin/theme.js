@@ -1,35 +1,30 @@
+// Color keys are var(--adm-*) references so they resolve from the tokens
+// defined in styles.css (:root light / :root[data-theme="dark"] dark) — this
+// is what makes the admin themable. Font keys stay literal, theme-independent
+// strings. The ~15 consumers reading T.card etc. inline are unchanged.
 export const T = {
-  bg: '#f4efe4',
-  bgDeep: '#ebe5d6',
-  card: '#fbf8f0',
-  cardAlt: '#f7f2e7',
-  ink: '#1f1a13',
-  inkSoft: 'rgba(31,26,19,.62)',
-  inkFaint: 'rgba(31,26,19,.38)',
-  line: 'rgba(31,26,19,.14)',
-  lineStrong: 'rgba(31,26,19,.28)',
-  accent: '#c34a2a',
-  cool: '#4b6d9c',
-  inputBg: '#ffffff',
+  bg: 'var(--adm-bg)',
+  bgDeep: 'var(--adm-bg-deep)',
+  card: 'var(--adm-card)',
+  cardAlt: 'var(--adm-card-alt)',
+  ink: 'var(--adm-ink)',
+  inkSoft: 'var(--adm-ink-soft)',
+  inkFaint: 'var(--adm-ink-faint)',
+  line: 'var(--adm-line)',
+  lineStrong: 'var(--adm-line-strong)',
+  accent: 'var(--adm-accent)',
+  cool: 'var(--adm-cool)',
+  inputBg: 'var(--adm-input-bg)',
   serif: "'Newsreader', Georgia, serif",
   mono: "'IBM Plex Mono', ui-monospace, monospace",
   sans: "system-ui, -apple-system, 'Segoe UI', sans-serif",
 }
 
+// The --adm-* tokens now live in styles.css; themeStyle only paints the admin
+// root from them and sets the base font.
 export const themeStyle = {
-  '--adm-bg': T.bg,
-  '--adm-bg-deep': T.bgDeep,
-  '--adm-card': T.card,
-  '--adm-card-alt': T.cardAlt,
-  '--adm-ink': T.ink,
-  '--adm-ink-soft': T.inkSoft,
-  '--adm-ink-faint': T.inkFaint,
-  '--adm-line': T.line,
-  '--adm-line-strong': T.lineStrong,
-  '--adm-accent': T.accent,
-  '--adm-input-bg': T.inputBg,
-  background: T.bg,
-  color: T.ink,
+  background: 'var(--adm-bg)',
+  color: 'var(--adm-ink)',
   fontFamily: T.sans,
 }
 
