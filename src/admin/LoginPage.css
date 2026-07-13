@@ -1,9 +1,16 @@
 .adm-login-root {
+  position: relative;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
+}
+
+.adm-login-toggle {
+  position: absolute;
+  top: 24px;
+  right: 24px;
 }
 
 .adm-login-card {

@@ -1,15 +1,37 @@
-const PALETTE = {
-  sun:      { fill: '#f3c33d', tint: '#fdf0c7', line: '#5a3f10' },
-  partly:   { fill: '#f3c33d', tint: '#e7e2d6', line: '#5a3f10' },
-  cloud:    { fill: '#cfc9bd', tint: '#e8e4dc', line: '#3f3a31' },
-  rain:     { fill: '#7faad6', tint: '#d9e4f0', line: '#1f3b5c' },
-  downpour: { fill: '#5a8fc0', tint: '#c5d8ee', line: '#1a3050' },
-  storm:    { fill: '#5a6b96', tint: '#bcc5d8', line: '#1a2440' },
-  drizzle:  { fill: '#8fc0e0', tint: '#ddeef8', line: '#1f4a70' },
-  snow:     { fill: '#a0c0de', tint: '#dce8f5', line: '#2a4870' },
-  sleet:    { fill: '#7a9ab8', tint: '#d0dff0', line: '#1f3a58' },
-  fog:      { fill: '#b0aba0', tint: '#e0dcd5', line: '#3e3b35' },
-  hail:     { fill: '#6090b8', tint: '#c8d8ec', line: '#1e3050' },
+import { useResolvedTheme } from '../theme/ThemeProvider'
+
+// Weather glyphs are multi-color inline SVG, so their paint can't come from
+// CSS var() tokens: var() does not resolve inside SVG presentation attributes
+// (fill=/stroke=). Instead we keep two palettes and pick one from the resolved
+// theme. LIGHT is byte-for-byte the previous hard-coded admin palette (light
+// mode stays pixel-identical). DARK reuses the already-approved values from
+// src/components/WeatherIcon.jsx so glyphs read on the dark admin card.
+const LIGHT = {
+  sun:      { fill: '#f3c33d', line: '#5a3f10' },
+  partly:   { fill: '#f3c33d', line: '#5a3f10' },
+  cloud:    { fill: '#cfc9bd', line: '#3f3a31' },
+  rain:     { fill: '#7faad6', line: '#1f3b5c' },
+  downpour: { fill: '#5a8fc0', line: '#1a3050' },
+  storm:    { fill: '#5a6b96', line: '#1a2440' },
+  drizzle:  { fill: '#8fc0e0', line: '#1f4a70' },
+  snow:     { fill: '#a0c0de', line: '#2a4870' },
+  sleet:    { fill: '#7a9ab8', line: '#1f3a58' },
+  fog:      { fill: '#b0aba0', line: '#3e3b35' },
+  hail:     { fill: '#6090b8', line: '#1e3050' },
+}
+
+const DARK = {
+  sun:      { fill: '#f3c33d', line: '#a86e18' },
+  partly:   { fill: '#f3c33d', line: '#a86e18' },
+  cloud:    { fill: '#cfc9bd', line: '#7d766a' },
+  rain:     { fill: '#7faad6', line: '#7faad6' },
+  downpour: { fill: '#6f9ed4', line: '#6f9ed4' },
+  storm:    { fill: '#5a6b96', line: '#9fb0d8' },
+  drizzle:  { fill: '#8fc0e0', line: '#8fc0e0' },
+  snow:     { fill: '#a0c0de', line: '#a0c0de' },
+  sleet:    { fill: '#9bbad8', line: '#9bbad8' },
+  fog:      { fill: '#b0aba0', line: '#b0aba0' },
+  hail:     { fill: '#7aa6d0', line: '#a2c4e6' },
 }
 
 // Precipitation cloud: symmetric around x=20, bottom at y=23, top at y≈3
@@ -17,6 +39,7 @@ const PALETTE = {
 const PC = 'M 8 23 Q 5 23 5 19 Q 5 13 9 11 Q 10 6 16 6 Q 20 3 24 6 Q 30 6 31 11 Q 35 13 35 19 Q 35 23 32 23 Z'
 
 export default function WeatherIcon({ type, size = 32 }) {
+  const PALETTE = useResolvedTheme() === 'dark' ? DARK : LIGHT
   const c = PALETTE[type]
   if (!c) return null
   const sw = Math.max(1.2, size / 22)

@@ -11,10 +11,14 @@ export const LEVEL_META = {
 }
 
 // Muted palette that sits inside the warm paper space (hue stepped yellow→red).
+// Colors are CSS-variable references so the banner re-themes with the page:
+// the light oklch values live in :root and the dark ones in
+// :root[data-theme="dark"] (src/index.css). Keeping raw oklch here would leave
+// the vigilance banner bright pastel in dark mode.
 export const VIG_PALETTE = {
-  jaune:  { dot: 'oklch(0.80 0.10 84)',  ink: 'oklch(0.47 0.075 72)', wash: 'oklch(0.935 0.045 88)', edge: 'oklch(0.83 0.085 84)' },
-  orange: { dot: 'oklch(0.69 0.125 52)', ink: 'oklch(0.45 0.105 46)', wash: 'oklch(0.915 0.06 62)',  edge: 'oklch(0.74 0.11 52)' },
-  rouge:  { dot: 'oklch(0.56 0.145 30)', ink: 'oklch(0.43 0.13 30)',  wash: 'oklch(0.895 0.065 38)', edge: 'oklch(0.63 0.14 30)' },
+  jaune:  { dot: 'var(--c-vig-jaune-dot)',  ink: 'var(--c-vig-jaune-ink)',  wash: 'var(--c-vig-jaune-wash)',  edge: 'var(--c-vig-jaune-edge)' },
+  orange: { dot: 'var(--c-vig-orange-dot)', ink: 'var(--c-vig-orange-ink)', wash: 'var(--c-vig-orange-wash)', edge: 'var(--c-vig-orange-edge)' },
+  rouge:  { dot: 'var(--c-vig-rouge-dot)',  ink: 'var(--c-vig-rouge-ink)',  wash: 'var(--c-vig-rouge-wash)',  edge: 'var(--c-vig-rouge-edge)' },
 }
 
 export function vig(level) {

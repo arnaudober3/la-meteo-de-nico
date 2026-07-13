@@ -1,13 +1,13 @@
 export const HF = {
-  paper:    "#f4efe4",
-  paperDeep:"#ebe5d6",
-  card:     "#fbf8f0",
-  ink:      "#1f1a13",
-  inkSoft:  "rgba(31,26,19,.62)",
-  inkFaint: "rgba(31,26,19,.38)",
-  hairline: "rgba(31,26,19,.14)",
-  warm:     "#c34a2a",
-  cool:     "#4b6d9c",
+  paper:    "var(--c-paper)",
+  paperDeep:"var(--c-paper-deep)",
+  card:     "var(--c-card)",
+  ink:      "var(--c-ink)",
+  inkSoft:  "var(--c-ink-soft)",
+  inkFaint: "var(--c-ink-faint)",
+  hairline: "var(--c-hairline)",
+  warm:     "var(--c-warm)",
+  cool:     "var(--c-cool)",
 }
 
 export function tempColor(t) {
@@ -31,16 +31,15 @@ export function tempColor(t) {
 }
 
 export const WEATHER_TINT = {
-  sun:      "#fdf0c7",
-  partly:   "#e7e2d6",
-  cloud:    "#e8e4dc",
-  rain:     "#d9e4f0",
-  downpour: "#c5d8ee",
-  storm:    "#bcc5d8",
-  drizzle:  "#ddeef8",
-  snow:     "#dce8f5",
-  sleet:    "#d0dff0",
-  fog:      "#e0dcd5",
-  hail:     "#c8d8ec",
+  sun:      "var(--c-tint-sun)",
+  partly:   "var(--c-tint-partly)",
+  cloud:    "var(--c-tint-cloud)",
+  rain:     "var(--c-tint-rain)",
+  downpour: "var(--c-tint-downpour)",
+  storm:    "var(--c-tint-storm)",
+  drizzle:  "var(--c-tint-drizzle)",
+  snow:     "var(--c-tint-snow)",
+  sleet:    "var(--c-tint-sleet)",
+  fog:      "var(--c-tint-fog)",
+  hail:     "var(--c-tint-hail)",
 }
-

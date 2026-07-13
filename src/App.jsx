@@ -5,6 +5,7 @@ import Hero from './components/Hero'
 import RangeList from './components/RangeList'
 import Advice from './components/Advice'
 import Reveal from './components/Reveal'
+import ThemeToggle from './theme/ThemeToggle'
 
 function formatDate(iso) {
   if (!iso) return '—'
@@ -108,14 +109,19 @@ function App() {
             </span>
           </h1>
         </div>
-        <div className="smn-header-meta" style={{
-          fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
-          letterSpacing: ".06em", color: HF.inkSoft, textAlign: "right",
+        <div style={{
+          display: "flex", alignItems: "center", gap: 14,
         }}>
-          <div>{formatDate(forecast?.startDate)}</div>
-          <div style={{ color: HF.inkFaint, marginTop: 4 }}>
-            {forecast ? `mis à jour à ${forecast.lastUpdate}` : '…'}
+          <div className="smn-header-meta" style={{
+            fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
+            letterSpacing: ".06em", color: HF.inkSoft, textAlign: "right",
+          }}>
+            <div>{formatDate(forecast?.startDate)}</div>
+            <div style={{ color: HF.inkFaint, marginTop: 4 }}>
+              {forecast ? `mis à jour à ${forecast.lastUpdate}` : '…'}
+            </div>
           </div>
+          <ThemeToggle />
         </div>
       </Reveal>
 

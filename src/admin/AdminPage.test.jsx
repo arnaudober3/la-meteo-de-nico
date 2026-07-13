@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import AdminPage from './AdminPage'
+import { ThemeProvider } from '../theme/ThemeProvider'
 
 // Reveal's visibility guarantees (reduced-motion / no-IntersectionObserver)
 // are covered once in src/components/Reveal.test.jsx — not repeated per page.
@@ -13,9 +14,11 @@ function renderPage() {
     vi.fn().mockResolvedValue({ status: 404, ok: false, json: async () => null }),
   )
   return render(
-    <MemoryRouter initialEntries={['/admin']}>
-      <AdminPage />
-    </MemoryRouter>,
+    <ThemeProvider>
+      <MemoryRouter initialEntries={['/admin']}>
+        <AdminPage />
+      </MemoryRouter>
+    </ThemeProvider>,
   )
 }
 
@@ -78,9 +81,11 @@ describe('AdminPage editor section', () => {
     )
 
     const { container } = render(
-      <MemoryRouter initialEntries={['/admin']}>
-        <AdminPage />
-      </MemoryRouter>,
+      <ThemeProvider>
+        <MemoryRouter initialEntries={['/admin']}>
+          <AdminPage />
+        </MemoryRouter>
+      </ThemeProvider>,
     )
 
     await screen.findByText('Édition')
@@ -95,5 +100,33 @@ describe('AdminPage editor section', () => {
     const sectionAfter = container.querySelector('section.adm-editor-section')
     expect(sectionAfter).not.toBe(section)
     expect(sectionAfter).toHaveClass('reveal')
+  })
+
+  it('renders a theme toggle button in the admin header', async () => {
+    const { container } = renderPage()
+
+    // Wait for the header (and its actions cluster) to mount.
+    await screen.findByText('Éditeur de prévisions')
+    const toggle = screen.getByRole('button', { name: /Thème/ })
+    expect(toggle).toBeInTheDocument()
+    // It sits in the admin header, alongside the logout action.
+    const header = container.querySelector('header')
+    expect(header).not.toBeNull()
+    expect(header).toContainElement(toggle)
+  })
+
+  it('places the theme toggle last in the header actions cluster (rightmost, matching the public header)', async () => {
+    renderPage()
+
+    await screen.findByText('Éditeur de prévisions')
+    const toggle = screen.getByRole('button', { name: /Thème/ })
+    const logout = screen.getByRole('button', { name: 'Se déconnecter' })
+
+    // For visual consistency with the public site header, the toggle is the
+    // final control in the actions group — after the logout button.
+    const cluster = toggle.parentElement
+    expect(cluster).toContainElement(logout)
+    const buttons = Array.from(cluster.querySelectorAll('button'))
+    expect(buttons[buttons.length - 1]).toBe(toggle)
   })
 })
