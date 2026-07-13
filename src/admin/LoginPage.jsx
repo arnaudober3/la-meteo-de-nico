@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { themeStyle } from './theme'
 import { setToken } from './auth'
 import Reveal from '../components/Reveal'
+import ThemeToggle from '../theme/ThemeToggle'
 import './LoginPage.css'
 
 export default function LoginPage() {
@@ -54,6 +55,10 @@ export default function LoginPage() {
 
   return (
     <div className="adm-login-root" style={themeStyle}>
+      {/* Pinned top-right, matching the public site header's toggle placement. */}
+      <div className="adm-login-toggle">
+        <ThemeToggle />
+      </div>
       <Reveal className="adm-login-card">
         {/* Header */}
         <Reveal className="adm-login-header" delay={1}>

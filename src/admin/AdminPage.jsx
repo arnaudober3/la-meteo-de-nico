@@ -6,6 +6,7 @@ import { useAdmin } from './useAdmin'
 import { T, themeStyle } from './theme'
 import Reveal from '../components/Reveal'
 import AdminHeader from './components/AdminHeader'
+import ThemeToggle from '../theme/ThemeToggle'
 import SaveBar from './components/SaveBar'
 import DayPicker from './components/DayPicker'
 import DayEditor from './components/DayEditor'
@@ -81,6 +82,8 @@ function AdminLayout() {
               <line x1="21" y1="12" x2="9" y2="12" />
             </svg>
           </button>
+          {/* Toggle last = rightmost, mirroring the public site header. */}
+          <ThemeToggle />
         </div>
       </AdminHeader>
 

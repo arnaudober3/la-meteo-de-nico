@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { HF } from './theme'
 import Reveal from './components/Reveal'
+import ThemeToggle from './theme/ThemeToggle'
 
 function NotFoundPage() {
   const navigate = useNavigate()
@@ -36,6 +37,10 @@ function NotFoundPage() {
           }}>
             Mulhouse, <span style={{ fontStyle: "italic", color: HF.inkSoft }}>Haut-Rhin</span>
           </h1>
+        </div>
+        {/* alignItems: baseline pushes the toggle down; align it to the title line. */}
+        <div style={{ alignSelf: "center" }}>
+          <ThemeToggle />
         </div>
       </Reveal>
 

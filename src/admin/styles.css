@@ -1,3 +1,38 @@
+/* ── Admin design tokens ──────────────────────────────────────────────────
+   Defined here (not inline via themeStyle) so a [data-theme="dark"] override
+   isn't shadowed by inline props on the admin root div. :root = light (current
+   values); :root[data-theme="dark"] = dark palette. T (theme.js) references
+   these as var(--adm-*); themeStyle only consumes --adm-bg / --adm-ink. */
+:root {
+  --adm-bg: #f4efe4;
+  --adm-bg-deep: #ebe5d6;
+  --adm-card: #fbf8f0;
+  --adm-card-alt: #f7f2e7;
+  --adm-ink: #1f1a13;
+  --adm-ink-soft: rgba(31, 26, 19, 0.62);
+  --adm-ink-faint: rgba(31, 26, 19, 0.38);
+  --adm-line: rgba(31, 26, 19, 0.14);
+  --adm-line-strong: rgba(31, 26, 19, 0.28);
+  --adm-accent: #c34a2a;
+  --adm-cool: #4b6d9c;
+  --adm-input-bg: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  --adm-bg: #14110b;
+  --adm-bg-deep: #1c1810;
+  --adm-card: #201b12;
+  --adm-card-alt: #262016;
+  --adm-ink: #ece5d6;
+  --adm-ink-soft: rgba(236, 229, 214, 0.64);
+  --adm-ink-faint: rgba(236, 229, 214, 0.40);
+  --adm-line: rgba(236, 229, 214, 0.16);
+  --adm-line-strong: rgba(236, 229, 214, 0.30);
+  --adm-accent: #e0693f;
+  --adm-cool: #89a6cd;
+  --adm-input-bg: #17130c;
+}
+
 .adm-input,
 .adm-textarea {
   appearance: none;

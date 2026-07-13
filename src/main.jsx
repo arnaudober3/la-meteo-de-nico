@@ -6,6 +6,7 @@ import App from './App.jsx'
 import AdminPage from './admin/AdminPage.jsx'
 import LoginPage from './admin/LoginPage.jsx'
 import NotFoundPage from './NotFoundPage.jsx'
+import { ThemeProvider } from './theme/ThemeProvider.jsx'
 import { checkAuth, clearToken } from './admin/auth.js'
 
 /**
@@ -37,20 +38,22 @@ function RequireAuth({ children }) {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<App />} />
-        <Route path="/admin/login" element={<LoginPage />} />
-        <Route
-          path="/admin"
-          element={
-            <RequireAuth>
-              <AdminPage />
-            </RequireAuth>
-          }
-        />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<App />} />
+          <Route path="/admin/login" element={<LoginPage />} />
+          <Route
+            path="/admin"
+            element={
+              <RequireAuth>
+                <AdminPage />
+              </RequireAuth>
+            }
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </BrowserRouter>
+    </ThemeProvider>
   </StrictMode>,
 )
