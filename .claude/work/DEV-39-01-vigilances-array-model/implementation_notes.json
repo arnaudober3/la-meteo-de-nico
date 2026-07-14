@@ -1,0 +1,25 @@
+{
+  "files_changed": [
+    "src/vigilance.js",
+    "src/vigilance.test.js",
+    "src/admin/AdminProvider.jsx",
+    "src/admin/AdminProvider.test.js"
+  ],
+  "tests_added": [
+    "vigilance.test.js: sortVigilances severity-desc sort",
+    "vigilance.test.js: sortVigilances stability for equal levels",
+    "vigilance.test.js: sortVigilances([]) returns [] and non-mutating",
+    "vigilance.test.js: EMPTY_VIG shape + valid non-none level",
+    "AdminProvider.test.js: withIds migrates legacy vigilance object -> vigilances array",
+    "AdminProvider.test.js: withIds legacy level:none -> []",
+    "AdminProvider.test.js: withIds keeps array, filters level:none/falsy",
+    "AdminProvider.test.js: normalizeVigilances({}) -> []",
+    "AdminProvider.test.js: emptyForecast has vigilances:[] and no vigilance key"
+  ],
+  "deviations": [
+    "Exported withIds, emptyForecast, normalizeVigilances, todayISO from AdminProvider.jsx (previously module-internal) so MS-2 acceptance criteria could be unit-tested; default export AdminProvider unchanged.",
+    "withIds now strips the legacy `vigilance` key from output (spec requires no `vigilance` on the normalized forecast)."
+  ],
+  "stopped": false,
+  "stop_reason": null
+}

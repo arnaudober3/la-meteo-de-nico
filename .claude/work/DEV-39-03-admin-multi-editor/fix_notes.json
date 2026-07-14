@@ -1,0 +1,10 @@
+{
+  "defect": "Vigilances created in the admin editor are not saved correctly.",
+  "hypothesis": "The client now sends forecast.vigilances (array) but the Cloudflare API endpoint functions/api/forecast.js is still entirely single-vigilance: onRequestPut reads body.vigilance (a single object, now absent) and persists to the fixed columns vig_level/vig_pheno/vig_start/vig_end, so every created vigilance is dropped and saved as level 'none'; onRequestGet returns a single `vigilance` object and never `vigilances`.",
+  "testable": true,
+  "test_added": null,
+  "files_changed": [],
+  "verified": "manual-needed",
+  "stopped": true,
+  "stop_reason": "The real fix requires a shared-schema change. The DB stores a single vigilance in four fixed columns (migrations/0004_add_vigilance.sql: vig_level/vig_pheno/vig_start/vig_end on the forecasts row). Persisting an array of N vigilances needs a new migration (a forecast_vigilances child table or a JSON/TEXT vigilances column) plus reworking onRequestGet, onRequestPut, and validate() in functions/api/forecast.js to serialize/deserialize the array. Per the fix skill stop conditions this is a re-plan (/plan), not a localized fix. plan.json for DEV-39-03 scopes only VigilanceEditor.jsx (client) and omits the server/schema half of the array contract; that gap is why end-to-end save is broken."
+}

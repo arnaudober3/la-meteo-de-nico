@@ -1,0 +1,242 @@
+diff --git a/specs/DEV-47-02-update-banner.md b/specs/DEV-47-02-update-banner.md
+new file mode 100644
+index 0000000..142ef17
+--- /dev/null
++++ b/specs/DEV-47-02-update-banner.md
+@@ -0,0 +1,66 @@
++# Spec: Bannière de mise à jour (UpdateBanner)
++
++**Status:** draft
++**Linear:** DEV-47
++**Owner:** arnaudober
++**Last updated:** 2026-07-14
++
++## Context
++DEV-47 introduit un service worker PWA en mode `prompt` : quand une nouvelle
++version est déployée, l'utilisateur doit être invité à recharger. Ce subtask
++(02) livre uniquement la brique présentielle — une bannière non bloquante qui
++affiche le message et déclenche le rechargement. Elle ignore tout du service
++worker ; le câblage au signal `needRefresh` est le rôle du subtask 03.
++
++## Data contracts
++Composant présentiel `UpdateBanner`, props uniquement, aucun état interne :
++
++```
++UpdateBanner({
++  show: boolean,              // affiche la bannière quand true, ne rend rien sinon
++  onReload: () => void,       // appelé au clic sur « Recharger »
++  onDismiss?: () => void,     // optionnel : appelé au clic sur la croix / « Plus tard »
++})
++```
++
++- `show=false` → rend `null`.
++- `onReload` est requis ; `onDismiss` est optionnel. Le contrôle de fermeture
++  n'est rendu que si `onDismiss` est fourni.
++- Aucune connaissance du service worker, aucun accès à `virtual:pwa-register`.
++
++## User-visible behavior
++
++### Masquée par défaut
++Tant que `show` est false, rien n'est rendu (pas de DOM).
++
++### Bannière visible
++Quand `show` est true : bannière fixe en bas de l'écran (position: fixed,
++non bloquante — n'intercepte pas le reste de la page), au-dessus du contenu.
++Elle contient :
++- le texte « Une nouvelle version est disponible. »
++- un bouton d'action primaire « Recharger » qui appelle `onReload` au clic.
++- si `onDismiss` fourni : une croix (aria-label « Plus tard ») qui appelle
++  `onDismiss` au clic.
++
++Les couleurs lisent les tokens `--c-*` (via le helper `HF`) pour rester
++cohérentes avec le thème clair/sombre, comme les autres composants.
++
++## Failure modes
++- `onReload` absent : contrat React (prop requise) ; comportement non défini,
++  hors périmètre de test. `onDismiss` absent : la croix n'est simplement pas
++  rendue (pas de crash).
++- Composant sans état : aucun risque de désynchronisation ; le parent pilote
++  `show`.
++
++## Rollout
++Livré derrière le câblage du subtask 03 (la bannière n'est montée nulle part
++tant que 03 n'est pas fait). Pas de flag dédié. Rollback = retirer le montage.
++
++## Out of scope
++- Enregistrement / détection du service worker (subtask 01).
++- Câblage `needRefresh` → `show` et `updateServiceWorker` → `onReload` (subtask 03).
++- Persistance du « Plus tard » (re-proposer plus tard) — non demandé.
++- Fichier CSS dédié : le projet style ses composants en inline via `HF`.
++
++## Open questions
++Aucune.
+diff --git a/src/components/UpdateBanner.jsx b/src/components/UpdateBanner.jsx
+new file mode 100644
+index 0000000..b2e6485
+--- /dev/null
++++ b/src/components/UpdateBanner.jsx
+@@ -0,0 +1,115 @@
++import { HF } from '../theme'
++
++/**
++ * Presentational update banner. Props only — it knows nothing about the service
++ * worker; the parent (subtask 03) wires `needRefresh` → `show` and
++ * `updateServiceWorker` → `onReload`.
++ *
++ * - `show=false` → renders nothing.
++ * - `show=true` → a fixed, non-blocking banner pinned to the bottom of the
++ *   viewport with the FR message, a primary « Recharger » button that calls
++ *   `onReload`, and (only when `onDismiss` is provided) a « Plus tard » close
++ *   control that calls `onDismiss`.
++ *
++ * Colors read the --c-* tokens (via HF) so the banner matches the live
++ * light/dark theme like every other component.
++ */
++export default function UpdateBanner({ show, onReload, onDismiss }) {
++  if (!show) return null
++
++  return (
++    <div
++      role="status"
++      aria-live="polite"
++      style={{
++        position: 'fixed',
++        left: '50%',
++        bottom: 20,
++        transform: 'translateX(-50%)',
++        zIndex: 1000,
++        maxWidth: 'calc(100vw - 32px)',
++        display: 'flex',
++        alignItems: 'center',
++        gap: 16,
++        padding: '12px 14px 12px 20px',
++        borderRadius: 14,
++        background: HF.card,
++        border: `1px solid ${HF.hairline}`,
++        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.18)',
++        color: HF.ink,
++        fontFamily: "'Newsreader', Georgia, serif",
++      }}
++    >
++      <span
++        style={{
++          fontSize: 16,
++          lineHeight: 1.3,
++          color: HF.ink,
++          letterSpacing: '-.005em',
++        }}
++      >
++        Une nouvelle version est disponible.
++      </span>
++
++      <button
++        type="button"
++        onClick={onReload}
++        style={{
++          flexShrink: 0,
++          appearance: 'none',
++          border: 'none',
++          borderRadius: 999,
++          padding: '8px 18px',
++          background: HF.ink,
++          color: HF.paper,
++          cursor: 'pointer',
++          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
++          fontSize: 12,
++          letterSpacing: '.06em',
++          textTransform: 'uppercase',
++        }}
++      >
++        Recharger
++      </button>
++
++      {onDismiss && (
++        <button
++          type="button"
++          onClick={onDismiss}
++          aria-label="Plus tard"
++          title="Plus tard"
++          style={{
++            flexShrink: 0,
++            display: 'inline-flex',
++            alignItems: 'center',
++            justifyContent: 'center',
++            width: 32,
++            height: 32,
++            padding: 0,
++            appearance: 'none',
++            border: `1px solid ${HF.hairline}`,
++            borderRadius: 999,
++            background: 'transparent',
++            color: HF.inkSoft,
++            cursor: 'pointer',
++            lineHeight: 0,
++          }}
++        >
++          <svg
++            width="16"
++            height="16"
++            viewBox="0 0 24 24"
++            fill="none"
++            stroke="currentColor"
++            strokeWidth="1.6"
++            strokeLinecap="round"
++            strokeLinejoin="round"
++            aria-hidden="true"
++          >
++            <path d="M18 6 6 18M6 6l12 12" />
++          </svg>
++        </button>
++      )}
++    </div>
++  )
++}
+diff --git a/src/components/UpdateBanner.test.jsx b/src/components/UpdateBanner.test.jsx
+new file mode 100644
+index 0000000..7d6873b
+--- /dev/null
++++ b/src/components/UpdateBanner.test.jsx
+@@ -0,0 +1,43 @@
++import { describe, it, expect, vi } from 'vitest'
++import { render, screen, fireEvent } from '@testing-library/react'
++import UpdateBanner from './UpdateBanner'
++
++describe('UpdateBanner', () => {
++  it('ne rend rien quand show est false', () => {
++    const { container } = render(
++      <UpdateBanner show={false} onReload={() => {}} />,
++    )
++    expect(container.firstChild).toBeNull()
++  })
++
++  it('affiche le message et le bouton Recharger quand show est true', () => {
++    render(<UpdateBanner show onReload={() => {}} />)
++    expect(
++      screen.getByText('Une nouvelle version est disponible.'),
++    ).toBeInTheDocument()
++    expect(
++      screen.getByRole('button', { name: 'Recharger' }),
++    ).toBeInTheDocument()
++  })
++
++  it('appelle onReload au clic sur Recharger', () => {
++    const onReload = vi.fn()
++    render(<UpdateBanner show onReload={onReload} />)
++    fireEvent.click(screen.getByRole('button', { name: 'Recharger' }))
++    expect(onReload).toHaveBeenCalledTimes(1)
++  })
++
++  it('appelle onDismiss au clic sur la croix quand onDismiss est fourni', () => {
++    const onDismiss = vi.fn()
++    render(<UpdateBanner show onReload={() => {}} onDismiss={onDismiss} />)
++    fireEvent.click(screen.getByRole('button', { name: 'Plus tard' }))
++    expect(onDismiss).toHaveBeenCalledTimes(1)
++  })
++
++  it("n'affiche pas la croix quand onDismiss est absent", () => {
++    render(<UpdateBanner show onReload={() => {}} />)
++    expect(
++      screen.queryByRole('button', { name: 'Plus tard' }),
++    ).not.toBeInTheDocument()
++  })
++})

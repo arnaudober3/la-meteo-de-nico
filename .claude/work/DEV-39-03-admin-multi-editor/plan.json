@@ -1,0 +1,35 @@
+{
+  "feature": "DEV-39-03-admin-multi-editor",
+  "linear_issue": "DEV-39",
+  "spec": "specs/DEV-39-03-admin-multi-editor.md",
+  "created": "2026-07-14",
+  "status": "planned",
+  "tasks": [
+    {
+      "id": "MS-1",
+      "title": "VigilanceEditor : éditer un tableau de vigilances (ajout/édition/suppression)",
+      "scope": ["src/admin/components/VigilanceEditor.jsx"],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "VigilanceEditor lit state.vigilances (tableau) et écrit via patch({ vigilances })",
+        "Chaque ligne édite level (chips jaune/orange/rouge, sans 'none'), pheno, start, end de façon immuable",
+        "Un bouton « Ajouter une vigilance » ajoute une ligne { ...EMPTY_VIG } au tableau",
+        "Un bouton de suppression retire la ligne correspondante",
+        "Liste vide -> état vide lisible + bouton d'ajout ; supprimer la dernière ligne revient à l'état vide",
+        "Les chips de phénomène ne sont plus désactivées (chaque ligne est active)"
+      ],
+      "tests": [
+        "Ajouter une vigilance ajoute une ligne EMPTY_VIG (patch appelé avec un tableau de longueur +1)",
+        "Modifier le niveau d'une ligne patch le bon index sans muter les autres",
+        "Supprimer une ligne retire la bonne entrée",
+        "État vide affiché quand state.vigilances est []"
+      ]
+    }
+  ],
+  "out_of_scope": [
+    "Rendu public / Hero (sous-tâche 02)",
+    "Tri manuel, fusion, validation d'unicité",
+    "Palette / niveaux / phénomènes"
+  ],
+  "open_questions": []
+}
