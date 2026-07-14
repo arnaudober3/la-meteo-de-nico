@@ -66,6 +66,29 @@ describe('index.css theme tokens', () => {
     }
   })
 
+  it('shrinks the hero weather icon under the 720px mobile breakpoint', () => {
+    // Isolate the @media (max-width: 720px) block; the desktop rules must not
+    // be affected, so assert the mobile sizes live inside this breakpoint only.
+    const mobileBlock = css.match(/@media \(max-width: 720px\)\s*\{([\s\S]*?)\n\}/)
+    expect(mobileBlock).not.toBeNull()
+    const body = mobileBlock[1]
+    // The visible glyph is a `<svg>` direct child of `.smn-hero-icon` (rendered
+    // inline at 86px by Hero.jsx). Shrinking only the pastille halo cannot
+    // constrain it, so the mobile rule sizes `.smn-hero-icon > svg` directly.
+    const svgRule = body.match(/\.smn-hero-icon\s*>\s*svg\s*\{([^}]*)\}/)[1]
+    // Glyph shrinks from the inline 86px down to 56px (width and height), leaving
+    // ~4px of breathing room inside the 64px pastille instead of touching its edge.
+    expect(svgRule).toMatch(/width:\s*56px/)
+    expect(svgRule).toMatch(/height:\s*56px/)
+    // The pastille halo stays at 64px, tightening the grid `auto` column.
+    const iconRule = body.match(/\.smn-hero-icon\s*\{([^}]*)\}/)[1]
+    expect(iconRule).toMatch(/width:\s*64px/)
+    expect(iconRule).toMatch(/height:\s*64px/)
+    // The text/emoji fallback (`> span`) shrinks proportionally to 48px.
+    const spanRule = body.match(/\.smn-hero-icon\s*>\s*span\s*\{([^}]*)\}/)[1]
+    expect(spanRule).toMatch(/font-size:\s*48px/)
+  })
+
   it('keeps print output on light paper regardless of theme', () => {
     const printBlock = css.match(/@media print\s*\{([\s\S]*?)html, body\s*\{([\s\S]*?)\}/)
     expect(printBlock).not.toBeNull()

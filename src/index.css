@@ -300,11 +300,15 @@ body {
     font-size: 22px !important;
   }
   .smn-hero-icon {
-    width: 76px !important;
-    height: 76px !important;
+    width: 64px !important;
+    height: 64px !important;
   }
   .smn-hero-icon > span {
-    font-size: 56px !important;
+    font-size: 48px !important;
+  }
+  .smn-hero-icon > svg {
+    width: 56px !important;
+    height: 56px !important;
   }
 
   .smn-hero-split {
