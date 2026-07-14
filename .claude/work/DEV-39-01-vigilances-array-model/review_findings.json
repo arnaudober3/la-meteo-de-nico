@@ -1,5 +1,0 @@
-[
-  { "severity": "minor", "file": "src/admin/AdminProvider.jsx", "line": 8,
-    "description": "Exporting non-component helpers (todayISO, normalizeVigilances, emptyForecast, withIds) from a component file triggers 4 react-refresh/only-export-components lint warnings. Dev-HMR-only, not a correctness issue; introduced to make the helpers unit-testable.",
-    "suggested_fix": "Optional cleanup: extract the pure helpers into src/admin/forecastModel.js and import them, so the component file exports only components. Out of scope for this subtask; acceptable as-is." }
-]
