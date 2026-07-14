@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { withIds, emptyForecast, normalizeVigilances } from './AdminProvider'
+import { withIds, emptyForecast } from './AdminProvider'
+import { normalizeVigilances } from '../vigilance'
 
 // DEV-39: the single `forecast.vigilance` object is replaced by a
 // `forecast.vigilances` array. `withIds`/`normalizeVigilances` migrate legacy

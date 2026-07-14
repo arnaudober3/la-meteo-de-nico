@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { HF } from './theme'
+import { normalizeVigilances } from './vigilance'
 import { checkAuth } from './admin/auth'
 import Hero from './components/Hero'
 import RangeList from './components/RangeList'
@@ -180,7 +181,7 @@ function App() {
         </Reveal>
       ) : (
         <>
-          <Hero day={today} startDate={effectiveStartDate} vigilance={forecast.vigilance} />
+          <Hero day={today} startDate={effectiveStartDate} vigilances={normalizeVigilances(forecast)} />
           <RangeList days={rest} startDate={effectiveStartDate} />
           <Advice text={forecast.advice} />
         </>

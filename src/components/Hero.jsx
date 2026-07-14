@@ -1,5 +1,5 @@
 import { HF, WEATHER_TINT, tempColor } from '../theme'
-import { vig, LEVEL_META, PHENO_META } from '../vigilance'
+import { vig, sortVigilances, LEVEL_META, PHENO_META } from '../vigilance'
 import WeatherIcon from './WeatherIcon'
 import PhenoGlyph from './PhenoGlyph'
 import Reveal from './Reveal'
@@ -22,10 +22,11 @@ function formatHeroDate(isoStr) {
   }).format(new Date(isoStr + 'T12:00:00'))
 }
 
-export default function Hero({ day, startDate, vigilance }) {
+export default function Hero({ day, startDate, vigilances }) {
   const empty = !day.cond
-  const v = !empty && vigilance && vigilance.level !== 'none' ? vigilance : null
-  const c = v ? vig(v.level) : null
+  const vigs = empty ? [] : sortVigilances(vigilances ?? [])
+  // Left accent bar takes the color of the highest-priority (first after sort).
+  const c = vigs.length ? vig(vigs[0].level) : null
 
   return (
     <Reveal as="section" delay={2} className="smn-hero" style={{
@@ -52,22 +53,33 @@ export default function Hero({ day, startDate, vigilance }) {
       )}
 
       <div style={{ position: "relative", zIndex: 1 }}>
-      {c && (
-        <div className="smn-hero-vigilance" style={{
-          position: "relative",
-          display: "inline-flex", flexDirection: "column", gap: 6, lineHeight: 1,
-          padding: "8px 12px 8px 9px", marginBottom: 19, borderRadius: 14,
-          background: c.wash, border: `1px solid ${c.edge}`, color: c.ink,
-          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
-          fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", fontWeight: 600,
+      {vigs.length > 0 && (
+        <div className="smn-hero-vigilances" style={{
+          display: "flex", flexDirection: "column", alignItems: "flex-start",
+          gap: 8, marginBottom: 19,
         }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 9 }}>
-            <PhenoGlyph k={v.pheno} size={16} color={c.dot} />
-            <span>Vigilance {LEVEL_META[v.level].label} · {PHENO_META[v.pheno].short}</span>
-          </span>
-          {vigWindow(v) && (
-            <span style={{ opacity: .7, letterSpacing: ".08em", marginLeft: 25 }}>{vigWindow(v)}</span>
-          )}
+          {vigs.map((v, i) => {
+            const vc = vig(v.level)
+            if (!vc) return null
+            return (
+              <div key={i} className="smn-hero-vigilance" style={{
+                position: "relative",
+                display: "inline-flex", flexDirection: "column", gap: 6, lineHeight: 1,
+                padding: "8px 12px 8px 9px", borderRadius: 14,
+                background: vc.wash, border: `1px solid ${vc.edge}`, color: vc.ink,
+                fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
+                fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", fontWeight: 600,
+              }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 9 }}>
+                  <PhenoGlyph k={v.pheno} size={16} color={vc.dot} />
+                  <span>Vigilance {LEVEL_META[v.level].label} · {PHENO_META[v.pheno]?.short}</span>
+                </span>
+                {vigWindow(v) && (
+                  <span style={{ opacity: .7, letterSpacing: ".08em", marginLeft: 25 }}>{vigWindow(v)}</span>
+                )}
+              </div>
+            )
+          })}
         </div>
       )}
 

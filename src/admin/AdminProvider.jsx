@@ -1,27 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AdminCtx } from './useAdmin'
 import { publishForecast } from './publish'
+import { normalizeVigilances } from '../vigilance'
 
 const DAY_ABBR = ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM']
 const EMPTY_DAY = { cond: '', type: 'sun', min: 0, max: 0, am: 'sun', pm: 'sun', wind: 0, windDir: '', pop: 0, reliability: null }
 
 export function todayISO() {
   return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date())
-}
-
-// Normalise a forecast to the canonical `vigilances` array (see DEV-39).
-// - already an array -> keep it, dropping falsy entries and any level:'none';
-// - legacy single `vigilance` object with level!=='none' -> wrap in an array;
-// - otherwise -> empty array.
-export function normalizeVigilances(forecast) {
-  if (Array.isArray(forecast.vigilances)) {
-    return forecast.vigilances.filter((v) => v && v.level !== 'none')
-  }
-  const v = forecast.vigilance
-  if (v && v.level !== 'none') {
-    return [{ level: v.level, pheno: v.pheno, start: v.start, end: v.end }]
-  }
-  return []
 }
 
 export function emptyForecast(isoStr) {

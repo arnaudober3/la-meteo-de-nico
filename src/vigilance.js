@@ -28,6 +28,21 @@ export function vig(level) {
 // Template for a fresh vigilance row (used by the admin editor, subtask 03).
 export const EMPTY_VIG = { level: 'jaune', pheno: 'orages', start: '', end: '' }
 
+// Normalise a forecast to the canonical `vigilances` array (see DEV-39).
+// - already an array -> keep it, dropping falsy entries and any level:'none';
+// - legacy single `vigilance` object with level!=='none' -> wrap in an array;
+// - otherwise -> empty array.
+export function normalizeVigilances(forecast) {
+  if (Array.isArray(forecast.vigilances)) {
+    return forecast.vigilances.filter((v) => v && v.level !== 'none')
+  }
+  const v = forecast.vigilance
+  if (v && v.level !== 'none') {
+    return [{ level: v.level, pheno: v.pheno, start: v.start, end: v.end }]
+  }
+  return []
+}
+
 // Sort vigilances by severity, most severe first (rouge > orange > jaune).
 // Stable at equal level: entries of the same level keep their insertion order.
 // Non-mutating: returns a new array, leaves the input untouched.
