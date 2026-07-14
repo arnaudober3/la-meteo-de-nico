@@ -96,7 +96,7 @@ function VigilanceRow({ index, value, onChange, onDelete }) {
           style={{
             appearance: 'none', cursor: 'pointer', font: 'inherit', fontSize: 13, fontWeight: 600,
             padding: '6px 12px', borderRadius: 9,
-            border: `1.5px solid ${T.line}`, background: T.card, color: T.inkSoft,
+            border: `1px solid ${T.line}`, background: T.card, color: T.accent,
           }}
         >
           Supprimer
@@ -165,7 +165,7 @@ export default function VigilanceEditor() {
       style={{
         appearance: 'none', cursor: 'pointer', font: 'inherit', fontSize: 14, fontWeight: 600,
         padding: '10px 16px', borderRadius: 10,
-        border: `1.5px solid ${T.lineStrong}`, background: T.card, color: T.ink,
+        border: `1px solid ${T.line}`, background: T.card, color: T.accent,
       }}
     >
       + Ajouter une vigilance
