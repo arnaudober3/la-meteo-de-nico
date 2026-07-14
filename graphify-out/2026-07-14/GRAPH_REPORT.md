@@ -1,16 +1,16 @@
 # Graph Report - la-meteo-de-nico  (2026-07-14)
 
 ## Corpus Check
-- 80 files · ~34,678 words
+- 83 files · ~35,686 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 409 nodes · 639 edges · 29 communities (25 shown, 4 thin omitted)
+- 420 nodes · 650 edges · 29 communities (25 shown, 4 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5d0d3479`
+- Built from commit: `d13b0638`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -54,16 +54,16 @@
 10. `Spec: Animate the admin editor and sidebar` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `App()` --calls--> `normalizeVigilances()`  [EXTRACTED]
-  src/App.jsx → src/vigilance.js
 - `AdminLayout()` --calls--> `clearToken()`  [EXTRACTED]
   src/admin/AdminPage.jsx → src/admin/auth.js
 - `AdminGate()` --calls--> `useAdmin()`  [EXTRACTED]
   src/admin/AdminPage.jsx → src/admin/useAdmin.js
-- `AdminProvider()` --calls--> `publishForecast()`  [EXTRACTED]
-  src/admin/AdminProvider.jsx → src/admin/publish.js
 - `WeatherIcon()` --calls--> `useResolvedTheme()`  [EXTRACTED]
   src/admin/WeatherIcon.jsx → src/theme/ThemeProvider.jsx
+- `LevelChips()` --calls--> `vig()`  [EXTRACTED]
+  src/admin/components/VigilanceEditor.jsx → src/vigilance.js
+- `ThemeConsumer()` --calls--> `useTheme()`  [EXTRACTED]
+  src/main.test.jsx → src/theme/ThemeProvider.jsx
 
 ## Import Cycles
 - None detected.
@@ -72,35 +72,35 @@
 
 ### Community 0 - "Admin Form Editors"
 Cohesion: 0.08
-Nodes (20): AdminPage(), DARK, LIGHT, brightness(), isLight(), readableOnDarkCard(), WeatherIcon(), ThemeConsumer() (+12 more)
+Nodes (21): AdminPage(), DARK, LIGHT, brightness(), isLight(), readableOnDarkCard(), WeatherIcon(), ThemeConsumer() (+13 more)
 
 ### Community 1 - "Theme System & Pages"
 Cohesion: 0.10
-Nodes (26): AdminGate(), AdminLayout(), AdminHeader(), AdviceEditor(), DayEditor(), FR_MONTHS, getMonthLabel(), BUTTON_BASE (+18 more)
+Nodes (27): AdminGate(), AdminLayout(), AdminHeader(), AdviceEditor(), DayEditor(), FR_MONTHS, getMonthLabel(), BUTTON_BASE (+19 more)
 
 ### Community 2 - "Auth & App Shell"
 Cohesion: 0.06
 Nodes (31): concurrently, eslint, @eslint/js, eslint-plugin-react-hooks, eslint-plugin-react-refresh, globals, jsdom, devDependencies (+23 more)
 
 ### Community 3 - "Vigilance & Hero"
-Cohesion: 0.11
-Nodes (19): checkAuth(), clearToken(), getToken(), setToken(), LoginPage(), publishForecast(), App(), formatDate() (+11 more)
+Cohesion: 0.15
+Nodes (18): AdminProvider(), advanceToDateSync(), DAY_ABBR, EMPTY_DAY, emptyForecast(), daysFixture, todayISO(), withIds() (+10 more)
 
 ### Community 4 - "Weather Icons"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (21): CORS, json(), onRequestPost(), CORS, DAY_ABBRS, json(), onRequestGet(), onRequestPut() (+13 more)
 
 ### Community 5 - "Display Utils & Printing"
-Cohesion: 0.33
-Nodes (9): AdminProvider(), advanceToDateSync(), DAY_ABBR, EMPTY_DAY, emptyForecast(), daysFixture, todayISO(), withIds() (+1 more)
+Cohesion: 0.22
+Nodes (8): Context, Data contracts, Failure modes, Open questions, Out of scope, Rollout, Spec: Backend — persister le tableau de vigilances (table enfant), User-visible behavior
 
 ### Community 6 - "Admin Header & Reveal"
 Cohesion: 0.10
 Nodes (19): dependencies, react, react-dom, react-router-dom, name, private, scripts, build (+11 more)
 
 ### Community 7 - "Forecast Data Model"
-Cohesion: 0.15
-Nodes (18): EDIT_LEVELS, LevelChips(), CountUp(), prefersReducedMotion(), formatHeroDate(), Hero(), vigWindow(), PhenoGlyph() (+10 more)
+Cohesion: 0.10
+Nodes (26): LevelChips(), Advice(), CountUp(), prefersReducedMotion(), formatHeroDate(), Hero(), vigWindow(), PhenoGlyph() (+18 more)
 
 ### Community 8 - "Global Styles"
 Cohesion: 0.13
@@ -155,7 +155,7 @@ Cohesion: 0.22
 Nodes (8): Context, Data contracts, Failure modes, Open questions, Out of scope, Rollout, Spec: Modèle — vigilance unique → tableau `vigilances`, User-visible behavior
 
 ## Knowledge Gaps
-- **170 isolated node(s):** `CORS`, `CORS`, `TYPES`, `VIG_LEVELS`, `CORS` (+165 more)
+- **177 isolated node(s):** `CORS`, `CORS`, `TYPES`, `VIG_LEVELS`, `CORS` (+172 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -164,15 +164,15 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `devDependencies` connect `Auth & App Shell` to `Admin Header & Reveal`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
-- **Why does `Reveal()` connect `Vigilance & Hero` to `Theme System & Pages`, `Forecast Data Model`?**
+- **Why does `Reveal()` connect `Forecast Data Model` to `Admin Form Editors`, `Theme System & Pages`, `Vigilance & Hero`?**
   _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Why does `ThemeProvider()` connect `Admin Form Editors` to `Vigilance & Hero`?**
   _High betweenness centrality (0.007) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `ThemeProvider()` (e.g. with `prefersDark()` and `readStoredMode()`) actually correct?**
   _`ThemeProvider()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `CORS`, `CORS`, `TYPES` to the rest of the system?**
-  _170 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _177 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Admin Form Editors` be split into smaller, more focused modules?**
-  _Cohesion score 0.08048780487804878 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07610993657505286 - nodes in this community are weakly interconnected._
 - **Should `Theme System & Pages` be split into smaller, more focused modules?**
-  _Cohesion score 0.09951690821256039 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09551020408163265 - nodes in this community are weakly interconnected._
