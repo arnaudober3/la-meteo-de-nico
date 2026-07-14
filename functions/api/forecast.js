@@ -9,7 +9,7 @@ const CORS = {
 const TYPES = new Set(['sun', 'partly', 'cloud', 'rain', 'downpour', 'storm', 'drizzle', 'snow', 'sleet', 'fog', 'hail'])
 const DAY_ABBRS = new Set(['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'])
 const WIND_DIRS = new Set(['', 'N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'])
-const VIG_LEVELS = new Set(['none', 'jaune', 'orange', 'rouge'])
+const VIG_LEVELS = new Set(['jaune', 'orange', 'rouge'])
 const PHENOS = new Set(['orages', 'vent', 'pluie', 'neige', 'canicule', 'froid'])
 
 export async function onRequestOptions() {
@@ -20,9 +20,15 @@ export async function onRequestGet({ env }) {
   if (!env.DB) return json({ error: 'Database not configured' }, 500)
 
   const meta = await env.DB
-    .prepare('SELECT city, region, advice, start_date, last_update, vig_level, vig_pheno, vig_start, vig_end FROM forecasts WHERE id = 1')
+    .prepare('SELECT city, region, advice, start_date, last_update FROM forecasts WHERE id = 1')
     .first()
   if (!meta) return json({ error: 'No forecast yet' }, 404)
+
+  const { results: vigs } = await env.DB
+    .prepare(
+      'SELECT level, pheno, win_start, win_end FROM forecast_vigilances WHERE forecast_id = 1 ORDER BY position',
+    )
+    .all()
 
   const { results: days } = await env.DB
     .prepare(
@@ -37,12 +43,12 @@ export async function onRequestGet({ env }) {
     advice: meta.advice,
     startDate: meta.start_date,
     lastUpdate: meta.last_update,
-    vigilance: {
-      level: meta.vig_level ?? 'none',
-      pheno: meta.vig_pheno ?? 'orages',
-      start: meta.vig_start ?? '',
-      end: meta.vig_end ?? '',
-    },
+    vigilances: (vigs ?? []).map((v) => ({
+      level: v.level,
+      pheno: v.pheno,
+      start: v.win_start ?? '',
+      end: v.win_end ?? '',
+    })),
     days: (days ?? []).map((d) => ({
       id: `d${d.position}`,
       day: d.day,
@@ -85,28 +91,27 @@ export async function onRequestPut({ request, env }) {
   const lastUpdate = parisHHMM()
   const updatedAt = Math.floor(Date.now() / 1000)
 
-  const vig = body.vigilance ?? {}
-  const vigLevel = vig.level ?? 'none'
-  const vigPheno = vig.pheno ?? 'orages'
-  const vigStart = vig.start ?? ''
-  const vigEnd = vig.end ?? ''
+  const vigilances = body.vigilances ?? []
 
   const statements = [
     env.DB.prepare(
-      `INSERT INTO forecasts (id, city, region, advice, start_date, last_update, updated_at, vig_level, vig_pheno, vig_start, vig_end)
-       VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO forecasts (id, city, region, advice, start_date, last_update, updated_at)
+       VALUES (1, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET
          city        = excluded.city,
          region      = excluded.region,
          advice      = excluded.advice,
          start_date  = excluded.start_date,
          last_update = excluded.last_update,
-         updated_at  = excluded.updated_at,
-         vig_level   = excluded.vig_level,
-         vig_pheno   = excluded.vig_pheno,
-         vig_start   = excluded.vig_start,
-         vig_end     = excluded.vig_end`,
-    ).bind(body.city, body.region, body.advice ?? '', body.startDate, lastUpdate, updatedAt, vigLevel, vigPheno, vigStart, vigEnd),
+         updated_at  = excluded.updated_at`,
+    ).bind(body.city, body.region, body.advice ?? '', body.startDate, lastUpdate, updatedAt),
+    env.DB.prepare('DELETE FROM forecast_vigilances WHERE forecast_id = 1'),
+    ...vigilances.map((v, i) =>
+      env.DB.prepare(
+        `INSERT INTO forecast_vigilances (forecast_id, position, level, pheno, win_start, win_end)
+         VALUES (1, ?, ?, ?, ?, ?)`,
+      ).bind(i, v.level, v.pheno, v.start ?? '', v.end ?? ''),
+    ),
     env.DB.prepare('DELETE FROM forecast_days WHERE forecast_id = 1'),
     ...body.days.map((d, i) =>
       env.DB.prepare(
@@ -136,7 +141,7 @@ export async function onRequestPut({ request, env }) {
   return json({ lastUpdate }, 200)
 }
 
-function validate(body) {
+export function validate(body) {
   if (!body || typeof body !== 'object') return 'Body must be a JSON object'
   if (typeof body.city !== 'string' || !body.city.trim()) return 'city required'
   if (typeof body.region !== 'string' || !body.region.trim()) return 'region required'
@@ -144,13 +149,16 @@ function validate(body) {
     return 'startDate must be YYYY-MM-DD'
   }
   if (body.advice != null && typeof body.advice !== 'string') return 'advice must be a string'
-  if (body.vigilance != null) {
-    const v = body.vigilance
-    if (typeof v !== 'object') return 'vigilance must be an object'
-    if (v.level != null && !VIG_LEVELS.has(v.level)) return 'vigilance.level invalid'
-    if (v.pheno != null && !PHENOS.has(v.pheno)) return 'vigilance.pheno invalid'
-    if (v.start != null && typeof v.start !== 'string') return 'vigilance.start must be a string'
-    if (v.end != null && typeof v.end !== 'string') return 'vigilance.end must be a string'
+  if (body.vigilances != null) {
+    if (!Array.isArray(body.vigilances)) return 'vigilances must be an array'
+    for (let i = 0; i < body.vigilances.length; i++) {
+      const v = body.vigilances[i]
+      if (!v || typeof v !== 'object') return `vigilances[${i}] must be an object`
+      if (!VIG_LEVELS.has(v.level)) return `vigilances[${i}].level invalid`
+      if (!PHENOS.has(v.pheno)) return `vigilances[${i}].pheno invalid`
+      if (v.start != null && typeof v.start !== 'string') return `vigilances[${i}].start must be a string`
+      if (v.end != null && typeof v.end !== 'string') return `vigilances[${i}].end must be a string`
+    }
   }
   if (!Array.isArray(body.days) || body.days.length !== 7) return 'days must be an array of 7'
   for (let i = 0; i < 7; i++) {
