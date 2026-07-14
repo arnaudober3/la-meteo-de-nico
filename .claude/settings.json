@@ -1,6 +1,6 @@
 {
   "hooks": {
-    SessionStart": [
+    "SessionStart": [
       {
         "hooks": [
           { "type": "command",

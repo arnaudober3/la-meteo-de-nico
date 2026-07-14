@@ -41,12 +41,16 @@ timer at my desk; you never merge.
    do not open a PR on a red branch. This is the last automated gate; the visual
    check happens after, on the preview.
 
-3. **Move the ticket to "in review".** Transition status by prefix (confirm the
-   exact transition tool name in your tool list):
-   - `REGIS-*` → **En attente de déploiement**
-   - `DEV-*` → **In Review**
-   If the transition won't go, report it and continue — don't let a status block
-   the PR.
+3. **Move the ticket to "in review"** (official MCP servers):
+   - `REGIS-*` → **Jira**, two steps: call `getTransitionsForJiraIssue`
+     (cloudId + issueKey) to find the transition that lands on **En attente de
+     déploiement** from the ticket's current state, then `transitionJiraIssue`
+     with that transition **ID**. Never hard-code the ID — it depends on the
+     project's workflow and the current state.
+   - `DEV-*` → **Linear**: `update_issue`, setting the state to **In Review**.
+   Status is non-fatal: if the transition won't go (illegal from the current
+   state, or the write permission group isn't granted), report it and continue —
+   don't let a status block the PR.
 
 4. **Push the branch and open the PR: task branch → `develop`.** Push once (this
    single push is what triggers the branch preview deploy). Then open the PR with

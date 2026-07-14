@@ -44,18 +44,26 @@ and hand off. `/decompose` runs next.
        git pull --ff-only
        git checkout -b <task-branch>
 
-   where `<task-branch>` is `<ticket>` (title from step 1). If the branch already exists, STOP and ask — don't reset or
+   where `<task-branch>` is `<ticket>`. If the branch already exists, STOP and ask — don't reset or
    force it; an existing branch means work is already underway.
 
-4. **Move the ticket to "working".** Transition status via the same MCP used in
-   step 1 (confirm the exact transition tool name in your tool list):
-   - `REGIS-*` → **En cours**
-   - `DEV-*` → **In Progress**
-   If the transition isn't available (wrong workflow state, permission), don't
-   fail the whole run — report that the branch is created but the status didn't
-   move, and continue.
+4. **Move the ticket to "working"** (official MCP servers):
+   - `REGIS-*` → **Jira**, two steps: call `getTransitionsForJiraIssue`
+     (cloudId + issueKey) to find the transition that lands on **En cours** from
+     the ticket's current state, then `transitionJiraIssue` with that transition
+     **ID**. Never hard-code the ID — it depends on the project's workflow and the
+     current state. If no available transition leads to En cours, the jump isn't
+     legal from here: don't force it.
+   - `DEV-*` → **Linear**: `update_issue`, setting the state to **In Progress**.
+   Status is non-fatal: if the transition isn't available (illegal from the
+   current state, or the write permission group isn't granted), don't fail the
+   run — report that the branch is created but the status didn't move, and
+   continue.
 
-5. **Report** the ticket, the task branch created, and the new status. Then print "next: /ship $ARGUMENTS" and I'll run it.)
+5. **Report** the ticket, the task branch created, and the new status. Then
+   **hand off to decompose**: run `/decompose $ARGUMENTS`.
+   (If your config forbids one command invoking another, this line is a no-op —
+   just print "next: /decompose $ARGUMENTS" and I'll run it.)
 
 ## Rules
 - **Git and tracking only.** No spec, no plan, no code, no decomposition. The
