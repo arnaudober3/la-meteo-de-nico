@@ -1,0 +1,10 @@
+{
+  "defect": "On mobile (@media max-width: 720px), the hero weather glyph does not actually shrink. The staged CSS only shrank the .smn-hero-icon halo container (76->64px) and a dead .smn-hero-icon > span rule (matches nothing). The visible glyph is an inline <svg width=86 height=86> direct child, so it stayed 86px.",
+  "hypothesis": "The glyph is a direct <svg> child of .smn-hero-icon (86px inline via WeatherIcon/empty-state placeholder), not a span; no CSS rule targeted the svg, so shrinking the halo alone left the glyph oversized.",
+  "testable": true,
+  "test_added": "src/index.css.test.js: updated 'shrinks the hero weather icon under the 720px mobile breakpoint' to assert .smn-hero-icon > svg is 72px w/h and pastille stays 76px (not 64px)",
+  "files_changed": ["src/index.css", "src/index.css.test.js"],
+  "verified": "test",
+  "stopped": false,
+  "stop_reason": null
+}
