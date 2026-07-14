@@ -25,6 +25,18 @@ export function vig(level) {
   return VIG_PALETTE[level] ?? null
 }
 
+// Template for a fresh vigilance row (used by the admin editor, subtask 03).
+export const EMPTY_VIG = { level: 'jaune', pheno: 'orages', start: '', end: '' }
+
+// Sort vigilances by severity, most severe first (rouge > orange > jaune).
+// Stable at equal level: entries of the same level keep their insertion order.
+// Non-mutating: returns a new array, leaves the input untouched.
+export function sortVigilances(list) {
+  return [...list].sort(
+    (a, b) => (LEVEL_META[b.level]?.n ?? 0) - (LEVEL_META[a.level]?.n ?? 0),
+  )
+}
+
 export const PHENO_KEYS = ['orages', 'vent', 'pluie', 'neige', 'canicule', 'froid']
 
 export const PHENO_META = {

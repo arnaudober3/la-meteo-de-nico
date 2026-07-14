@@ -4,19 +4,33 @@ import { publishForecast } from './publish'
 
 const DAY_ABBR = ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM']
 const EMPTY_DAY = { cond: '', type: 'sun', min: 0, max: 0, am: 'sun', pm: 'sun', wind: 0, windDir: '', pop: 0, reliability: null }
-const EMPTY_VIGILANCE = { level: 'none', pheno: 'orages', start: '', end: '' }
 
-function todayISO() {
+export function todayISO() {
   return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date())
 }
 
-function emptyForecast(isoStr) {
+// Normalise a forecast to the canonical `vigilances` array (see DEV-39).
+// - already an array -> keep it, dropping falsy entries and any level:'none';
+// - legacy single `vigilance` object with level!=='none' -> wrap in an array;
+// - otherwise -> empty array.
+export function normalizeVigilances(forecast) {
+  if (Array.isArray(forecast.vigilances)) {
+    return forecast.vigilances.filter((v) => v && v.level !== 'none')
+  }
+  const v = forecast.vigilance
+  if (v && v.level !== 'none') {
+    return [{ level: v.level, pheno: v.pheno, start: v.start, end: v.end }]
+  }
+  return []
+}
+
+export function emptyForecast(isoStr) {
   const base = new Date(isoStr + 'T12:00:00')
   return {
     city: 'Mulhouse',
     region: 'Haut-Rhin',
     advice: '',
-    vigilance: { ...EMPTY_VIGILANCE },
+    vigilances: [],
     startDate: isoStr,
     lastUpdate: '',
     days: Array.from({ length: 7 }, (_, i) => {
@@ -27,10 +41,11 @@ function emptyForecast(isoStr) {
   }
 }
 
-function withIds(forecast) {
+export function withIds(forecast) {
+  const { vigilance: _legacy, ...rest } = forecast
   return {
-    ...forecast,
-    vigilance: { ...EMPTY_VIGILANCE, ...(forecast.vigilance ?? {}) },
+    ...rest,
+    vigilances: normalizeVigilances(forecast),
     days: forecast.days.map((d, i) => ({ ...d, id: `d${i}` })),
   }
 }
