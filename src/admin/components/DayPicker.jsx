@@ -171,7 +171,7 @@ export default function DayPicker({ selectedId, onSelect }) {
         }}
       >
         {selectedId === '__vigilance' && <SelectedBar />}
-        ⚠️ Vigilance
+        ⚠️ Vigilances
       </Reveal>
       <Reveal
         as="button"
