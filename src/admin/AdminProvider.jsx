@@ -1,22 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AdminCtx } from './useAdmin'
 import { publishForecast } from './publish'
+import { normalizeVigilances } from '../vigilance'
 
 const DAY_ABBR = ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM']
 const EMPTY_DAY = { cond: '', type: 'sun', min: 0, max: 0, am: 'sun', pm: 'sun', wind: 0, windDir: '', pop: 0, reliability: null }
-const EMPTY_VIGILANCE = { level: 'none', pheno: 'orages', start: '', end: '' }
 
-function todayISO() {
+export function todayISO() {
   return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date())
 }
 
-function emptyForecast(isoStr) {
+export function emptyForecast(isoStr) {
   const base = new Date(isoStr + 'T12:00:00')
   return {
     city: 'Mulhouse',
     region: 'Haut-Rhin',
     advice: '',
-    vigilance: { ...EMPTY_VIGILANCE },
+    vigilances: [],
     startDate: isoStr,
     lastUpdate: '',
     days: Array.from({ length: 7 }, (_, i) => {
@@ -27,10 +27,11 @@ function emptyForecast(isoStr) {
   }
 }
 
-function withIds(forecast) {
+export function withIds(forecast) {
+  const { vigilance: _legacy, ...rest } = forecast
   return {
-    ...forecast,
-    vigilance: { ...EMPTY_VIGILANCE, ...(forecast.vigilance ?? {}) },
+    ...rest,
+    vigilances: normalizeVigilances(forecast),
     days: forecast.days.map((d, i) => ({ ...d, id: `d${i}` })),
   }
 }

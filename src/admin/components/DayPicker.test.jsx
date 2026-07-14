@@ -32,7 +32,9 @@ describe('DayPicker', () => {
     renderPicker()
     // 7 day buttons + Vigilance + Note = 9 buttons.
     expect(screen.getAllByRole('button')).toHaveLength(9)
-    expect(screen.getByRole('button', { name: /Vigilance/ })).toBeInTheDocument()
+    // Menu label uses the plural "Vigilances" (a day can have several).
+    expect(screen.getByRole('button', { name: /Vigilances/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /⚠️ Vigilance$/ })).toBeNull()
     expect(screen.getByRole('button', { name: /Note de Nicolas/ })).toBeInTheDocument()
   })
 

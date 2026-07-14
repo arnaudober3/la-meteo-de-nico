@@ -7,6 +7,7 @@ import AdminPage from './admin/AdminPage.jsx'
 import LoginPage from './admin/LoginPage.jsx'
 import NotFoundPage from './NotFoundPage.jsx'
 import { ThemeProvider } from './theme/ThemeProvider.jsx'
+import PwaUpdatePrompt from './PwaUpdatePrompt.jsx'
 import { checkAuth, clearToken } from './admin/auth.js'
 
 /**
@@ -54,6 +55,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </BrowserRouter>
+      <PwaUpdatePrompt />
     </ThemeProvider>
   </StrictMode>,
 )
