@@ -15,8 +15,8 @@
     "semantic_hash": ""
   },
   "functions/api/forecast.js": {
-    "mtime": 1781816839.9777715,
-    "ast_hash": "0271675211c6fc643385e4ccf231b351",
+    "mtime": 1784036754.6800225,
+    "ast_hash": "01b0b20dc7e03287f949723435378abf",
     "semantic_hash": ""
   },
   "functions/api/verify.js": {
@@ -422,6 +422,21 @@
   "src/admin/components/VigilanceEditor.test.jsx": {
     "mtime": 1784035593.2507896,
     "ast_hash": "f704be1ae8e5d628d7bea8cf9460bb2f",
+    "semantic_hash": ""
+  },
+  "functions/api/forecast.test.js": {
+    "mtime": 1784036778.8357584,
+    "ast_hash": "90b06326a5276918c22d8c2d38b96de4",
+    "semantic_hash": ""
+  },
+  "migrations/0005_vigilances_child_table.sql": {
+    "mtime": 1784036708.3584604,
+    "ast_hash": "045d06ebd6f5cd28e4b86d783943f8ff",
+    "semantic_hash": ""
+  },
+  "specs/DEV-39-04-backend-vigilances-array.md": {
+    "mtime": 1784036611.6470368,
+    "ast_hash": "be3a119fae5006d8d3aee11f701eefd7",
     "semantic_hash": ""
   }
 }

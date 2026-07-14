@@ -1,8 +1,8 @@
 {
-  "defect": "On mobile (@media max-width: 720px), the hero weather glyph does not actually shrink. The staged CSS only shrank the .smn-hero-icon halo container (76->64px) and a dead .smn-hero-icon > span rule (matches nothing). The visible glyph is an inline <svg width=86 height=86> direct child, so it stayed 86px.",
-  "hypothesis": "The glyph is a direct <svg> child of .smn-hero-icon (86px inline via WeatherIcon/empty-state placeholder), not a span; no CSS rule targeted the svg, so shrinking the halo alone left the glyph oversized.",
+  "defect": "On mobile the hero weather glyph is still tight to its pastille container: the .smn-hero-icon > svg glyph and the .smn-hero-icon halo are both 64px, so the glyph fills the halo edge-to-edge with no inset. Reduce the glyph to 56px.",
+  "hypothesis": "The pastille (.smn-hero-icon, display:grid/placeItems:center) is 64px and the glyph svg is also forced to 64px, leaving 0px breathing room; desktop keeps an 86px glyph inside a 110px pastille (~12px each side). Dropping the mobile glyph to 56px inside the 64px pastille restores ~4px inset each side.",
   "testable": true,
-  "test_added": "src/index.css.test.js: updated 'shrinks the hero weather icon under the 720px mobile breakpoint' to assert .smn-hero-icon > svg is 72px w/h and pastille stays 76px (not 64px)",
+  "test_added": "src/index.css.test.js: 'shrinks the hero weather icon under the 720px mobile breakpoint' now asserts .smn-hero-icon > svg is 56px w/h while the pastille stays 64px",
   "files_changed": ["src/index.css", "src/index.css.test.js"],
   "verified": "test",
   "stopped": false,

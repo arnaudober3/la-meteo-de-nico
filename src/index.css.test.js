@@ -76,10 +76,11 @@ describe('index.css theme tokens', () => {
     // inline at 86px by Hero.jsx). Shrinking only the pastille halo cannot
     // constrain it, so the mobile rule sizes `.smn-hero-icon > svg` directly.
     const svgRule = body.match(/\.smn-hero-icon\s*>\s*svg\s*\{([^}]*)\}/)[1]
-    // Glyph shrinks from the inline 86px down to 64px (width and height).
-    expect(svgRule).toMatch(/width:\s*64px/)
-    expect(svgRule).toMatch(/height:\s*64px/)
-    // The pastille halo shrinks to match at 64px, tightening the grid `auto` column.
+    // Glyph shrinks from the inline 86px down to 56px (width and height), leaving
+    // ~4px of breathing room inside the 64px pastille instead of touching its edge.
+    expect(svgRule).toMatch(/width:\s*56px/)
+    expect(svgRule).toMatch(/height:\s*56px/)
+    // The pastille halo stays at 64px, tightening the grid `auto` column.
     const iconRule = body.match(/\.smn-hero-icon\s*\{([^}]*)\}/)[1]
     expect(iconRule).toMatch(/width:\s*64px/)
     expect(iconRule).toMatch(/height:\s*64px/)
