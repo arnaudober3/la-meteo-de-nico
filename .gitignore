@@ -12,7 +12,6 @@ dist
 dist-ssr
 *.local
 src/graphify-out
-.claude/*
 
 # Editor directories and files
 .vscode/*
