@@ -11,8 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
-src/graphify-out
-.claude/*
+.claude/work
 
 # Editor directories and files
 .vscode/*
