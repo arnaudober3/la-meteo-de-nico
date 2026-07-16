@@ -83,19 +83,21 @@
   --c-hero-glow: rgba(72, 62, 40, 0.45);
   --c-card-hi:   rgba(236, 229, 214, 0.05);
 
-  /* Vigilance banner palette (dark): washes drop to deep tinted surfaces,
-     ink lifts to light, edge/dot stay saturated accents — hue preserved. */
+  /* Vigilance banner palette (dark): washes form a distinct lightness ladder
+     (jaune brightest → rouge deepest) with boosted chroma so the three chips
+     read as clearly different severity bands, not near-grey boxes. Hue stays
+     within its light-mode family; ink lifts to light for legible labels. */
   --c-vig-jaune-dot:   oklch(0.80 0.11 84);
   --c-vig-jaune-ink:   oklch(0.86 0.09 88);
-  --c-vig-jaune-wash:  oklch(0.30 0.045 88);
+  --c-vig-jaune-wash:  oklch(0.36 0.075 88);
   --c-vig-jaune-edge:  oklch(0.50 0.08 84);
   --c-vig-orange-dot:  oklch(0.72 0.13 52);
   --c-vig-orange-ink:  oklch(0.82 0.11 60);
-  --c-vig-orange-wash: oklch(0.31 0.055 55);
+  --c-vig-orange-wash: oklch(0.32 0.09 58);
   --c-vig-orange-edge: oklch(0.52 0.11 52);
   --c-vig-rouge-dot:   oklch(0.64 0.15 30);
   --c-vig-rouge-ink:   oklch(0.80 0.12 32);
-  --c-vig-rouge-wash:  oklch(0.31 0.06 33);
+  --c-vig-rouge-wash:  oklch(0.28 0.09 34);
   --c-vig-rouge-edge:  oklch(0.55 0.13 30);
 }
 
