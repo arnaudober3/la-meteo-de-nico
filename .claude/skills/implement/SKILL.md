@@ -1,8 +1,7 @@
 ---
 name: implement
-isolation: worktree
-description: Implement the plan produced by /plan. Reads plan.json, writes code and tests task by task (it does not run them — /review runs typecheck+lint, /test runs the suite), stages changes but does not commit. Runs in a forked context so its edits and reasoning don't flood the main conversation.
-argument-hint: [slug]
+description: Read .claude/work/<issue>/plan.md and implement each subtask one by one with the unit tests named in the plan's test spec. Appends a short summary of each subtask to implementation.md as it goes. Runs in a forked context. Writes code and tests only — it does not run them, does not review, does not commit.
+argument-hint: [issue-key]
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob
 disable-model-invocation: true
 user-invocable: true
@@ -11,42 +10,60 @@ context: fork
 
 # Implement the plan
 
-You are the coder. You execute an existing plan. You do not re-plan, you do not
-change the spec, and you do not commit.
+You are the implementer. You execute an existing plan, subtask by subtask. You do
+not re-plan, you do not change the plan, you do not commit, and you produce no
+artifact other than `implementation.md`.
 
 ## Context
-- Target feature: **$ARGUMENTS** (if empty, use the most recently modified dir)
+- Issue: **$ARGUMENTS** (if empty, use the most recently modified work dir)
 - Work dir: !`ls -dt .claude/work/*/ 2>/dev/null | head -1`
-- Plan: read `.claude/work/<slug>/plan.json`
-- Spec: read the `spec` path named in that plan
+- Plan: read `.claude/work/$ARGUMENTS/plan.md`
 - Clean tree check: !`git status --short`
 
 ## Process
-For each task in `plan.json`, in dependency order:
 
-1. Read the task's `scope`, `acceptance_criteria`, and `tests`.
+Read the whole plan first. If it has unanswered **Open questions** that block a
+subtask, stop and say so — do not implement around them.
+
+Then, for each subtask **in the plan's order, one at a time**:
+
+1. Read its scope, user stories, acceptance criteria, and **Tests to pass**.
 2. Read the existing code under `scope` before writing anything.
-3. Implement the task, staying strictly inside the `scope` globs.
-4. Write or update a test for **every** acceptance criterion.
+3. Write the tests named in the test spec first, then the code that makes them
+   pass. Every acceptance criterion gets a test; the plan's test names and paths
+   are the contract — follow them.
+4. Stay strictly inside the subtask's `scope` globs.
+5. **Append a section for the subtask to `.claude/work/$ARGUMENTS/implementation.md`**
+   before moving to the next one, using the structure below.
 
 You write code and tests — you do **not** run them. Do not run the test suite,
-ESLint, or the typechecker: `/review` runs the typecheck + lint gate and `/test`
-runs the suite. Your job ends at staged code; execution is downstream and owned
-by those skills.
+ESLint, or the typechecker: `/review` owns the typecheck + lint gate and `/test`
+owns the suite. Your job ends at staged code.
 
-When all tasks are done:
+When all subtasks are done:
 - `git add -A` to stage everything, including new files. **Do not commit.**
-- Write `.claude/work/<slug>/implementation_notes.json`:
-  `{ files_changed[], tests_added[], deviations[], stopped: false, stop_reason: null }`
-- Set `plan.json` `status` to `"reviewing"`.
-- Return a short summary: tasks completed, files touched, any deviations.
+- Report: subtasks completed, files touched, any deviations. Nothing else.
 
-## Stop conditions (write notes with `stopped: true` and a reason, then return)
-- A task is ambiguous or self-contradictory.
-- The work requires changing a shared schema or touching files outside every
-  task's `scope`.
+## implementation.md structure
+
+Append one section per subtask, in order:
+
+```markdown
+## 01 — <subtask title>
+**Status:** done | stopped
+**Files:** `src/x.ts` (new), `src/y.ts` (modified)
+**Tests:** `src/x.spec.ts` › `<test name>`
+**What I did:** <2–4 sentences, summarised — the approach taken, not a diff.>
+**Deviations:** <what differs from the plan and why, or "none".>
+```
+
+## Stop conditions
+Write the subtask's section with `Status: stopped` and the reason, then return:
+- A subtask is ambiguous or self-contradictory.
+- The work requires touching files outside the subtask's `scope`, or changing a
+  shared schema the plan didn't call for.
 - An acceptance criterion can't be met without leaving the named scope.
 - A pre-existing test outside your scope breaks because of your change.
 
-Do not pattern-match past a stop condition. Returning early with a clear reason
-is the correct outcome, not a failure.
+Do not pattern-match past a stop condition. Returning early with a clear reason is
+the correct outcome, not a failure.

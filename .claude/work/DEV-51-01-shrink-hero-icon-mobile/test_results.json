@@ -1,6 +1,0 @@
-{
-  "command": "npm test",
-  "passed": 102,
-  "failed": [],
-  "all_green": true
-}

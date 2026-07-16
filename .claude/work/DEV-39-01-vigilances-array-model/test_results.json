@@ -1,6 +1,0 @@
-{
-  "command": "npx vitest run",
-  "passed": 77,
-  "failed": [],
-  "all_green": true
-}
