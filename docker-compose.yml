@@ -1,0 +1,30 @@
+services:
+  vite:
+    build: .
+    ports:
+      - "5173:5173"
+      - "8788:8788"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    command: npm run dev
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:5173 || exit 1"]
+      interval: 2s
+      timeout: 1s
+      retries: 30
+
+  wrangler:
+    build: .
+    depends_on:
+      vite:
+        condition: service_healthy
+    network_mode: "service:vite"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    command: npx wrangler pages dev --proxy 5173 --ip 0.0.0.0 --port 8788
