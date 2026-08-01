@@ -1,0 +1,36 @@
+// Configuration Cloudflare de DÉVELOPPEMENT UNIQUEMENT.
+//
+// Utilisée exclusivement par @cloudflare/vite-plugin pendant `vite dev`
+// (cf. vite.config.js). Le déploiement Cloudflare Pages s'appuie sur
+// wrangler.toml et ignore totalement ce fichier : le CLI wrangler n'auto-
+// détecte que wrangler.json / wrangler.jsonc / wrangler.toml.
+//
+// `d1_databases[].database_id` DOIT rester identique à wrangler.toml, sinon la
+// base D1 locale ne serait plus la même.
+//
+// `compatibility_date` : wrangler.toml est sur 2024-01-01, mais le plugin
+// s'appuie en interne sur le RPC des Service Bindings, disponible seulement à
+// partir du 2024-04-03 (sinon : « executeCallback is not a function » au
+// démarrage). On prend donc la date minimale qui fonctionne, pour rester au
+// plus près de la production. Aucun flag entre ces deux dates n'affecte le code
+// de functions/ (crypto.subtle, D1).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "nicolas-weather-dev",
+  "main": "./dev/pages-functions-worker.js",
+  "compatibility_date": "2024-04-03",
+  "assets": {
+    // Requis pour que `env.ASSETS` existe dans l'adaptateur.
+    "binding": "ASSETS",
+    // Équivalent dev de public/_redirects (`/* /index.html 200`) : fait
+    // fonctionner /admin et /admin/login au rechargement.
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nicolas-weather",
+      "database_id": "4c35ef3e-2408-4507-b81c-947ed1c471d5"
+    }
+  ]
+}
