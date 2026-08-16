@@ -180,7 +180,7 @@ export default function RangeList({ days, startDate }) {
                   <span style={{ color: HF.inkFaint, fontSize: 14 }}>—</span>
                 ) : (
                   <>
-                    <span style={{ color: tempColor(d.min), opacity: .9 }}><CountUp to={d.min} suffix="°" active={shown} /></span>
+                    <span style={{ color: tempColor(d.min), opacity: .9 }}><CountUp to={d.min} suffix="°" active={shown} style={{paddingRight: '1px'}}/></span>
                     <span style={{ color: HF.inkFaint }}>/</span>
                     <span style={{ color: tempColor(d.max) }}><CountUp to={d.max} suffix="°" active={shown} /></span>
                   </>
