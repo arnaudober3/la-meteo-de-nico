@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { validate } from './forecast.js'
+import { daysToArchive, highestVigilance, validate } from './forecast.js'
 
 // Minimal valid body (7 days) — vigilances overridden per test.
 function baseBody(overrides = {}) {
@@ -49,5 +49,20 @@ describe('validate() — vigilances (DEV-49 array contract)', () => {
   it('rejects a non-string time window', () => {
     const vigilances = [{ level: 'jaune', pheno: 'orages', start: 800 }]
     expect(validate(baseBody({ vigilances }))).toBe('vigilances[0].start must be a string')
+  })
+})
+
+describe('archive du suivi', () => {
+  it('archives only filled days after today', () => {
+    const body = baseBody({ startDate: '2026-07-14' })
+    body.days.forEach((d, i) => { d.cond = i === 3 ? '' : 'Ensoleillé' })
+    expect(daysToArchive(body, '2026-07-15').map((d) => d.iso)).toEqual([
+      '2026-07-16', '2026-07-18', '2026-07-19', '2026-07-20',
+    ])
+  })
+
+  it('keeps the most severe vigilance', () => {
+    expect(highestVigilance([{ level: 'jaune' }, { level: 'rouge' }, { level: 'orange' }])).toBe('rouge')
+    expect(highestVigilance(undefined)).toBe('')
   })
 })

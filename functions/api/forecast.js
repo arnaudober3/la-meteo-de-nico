@@ -1,4 +1,5 @@
 import { verifyJWT } from '../_shared/jwt.js'
+import { addDays, parisToday } from '../_shared/dates.js'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -9,7 +10,8 @@ const CORS = {
 const TYPES = new Set(['sun', 'partly', 'cloud', 'rain', 'downpour', 'storm', 'drizzle', 'snow', 'sleet', 'fog', 'hail'])
 const DAY_ABBRS = new Set(['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'])
 const WIND_DIRS = new Set(['', 'N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'])
-const VIG_LEVELS = new Set(['jaune', 'orange', 'rouge'])
+const VIG_ORDER = ['jaune', 'orange', 'rouge'] // du moins au plus sévère
+const VIG_LEVELS = new Set(VIG_ORDER)
 const PHENOS = new Set(['orages', 'vent', 'pluie', 'neige', 'canicule', 'froid'])
 
 export async function onRequestOptions() {
@@ -138,7 +140,45 @@ export async function onRequestPut({ request, env }) {
 
   await env.DB.batch(statements)
 
+  // Hors du batch ci-dessus : le suivi ne doit jamais empêcher de publier.
+  try {
+    await env.DB.batch(archiveStatements(env.DB, body, parisToday()))
+  } catch (err) {
+    console.error('Archivage du suivi impossible', err)
+  }
+
   return json({ lastUpdate }, 200)
+}
+
+// Jours à archiver : ceux après aujourd'hui, donc la dernière écriture d'un jour
+// est bien la prévision affichée la veille. Les jours non remplis sont ignorés.
+export function daysToArchive(body, today) {
+  return body.days
+    .map((d, i) => ({ ...d, iso: addDays(body.startDate, i) }))
+    .filter((d) => d.cond && d.iso > today)
+}
+
+export function highestVigilance(vigilances) {
+  const levels = (vigilances ?? []).map((v) => v.level)
+  return VIG_ORDER.findLast((level) => levels.includes(level)) ?? ''
+}
+
+function archiveStatements(db, body, today) {
+  return [
+    ...daysToArchive(body, today).map((d) =>
+      db.prepare(
+        `INSERT INTO forecast_history (target_date, type, min, max) VALUES (?, ?, ?, ?)
+         ON CONFLICT(target_date) DO UPDATE SET
+           type = excluded.type,
+           min  = excluded.min,
+           max  = excluded.max`,
+      ).bind(d.iso, d.type, d.min ?? 0, d.max ?? 0),
+    ),
+    db.prepare(
+      `INSERT INTO daily_stats (day, vigilance) VALUES (?, ?)
+       ON CONFLICT(day) DO UPDATE SET vigilance = excluded.vigilance`,
+    ).bind(today, highestVigilance(body.vigilances)),
+  ]
 }
 
 export function validate(body) {

@@ -1,8 +1,11 @@
+import { useEffect, useState } from 'react'
 import { tempColor } from '../../theme'
 import WeatherIcon from '../WeatherIcon'
+import { fetchWeek } from '../fetchWeek'
 import { FR_MONTHS, T, TYPE_LABEL } from '../theme'
 import {
-  dayGap, formatGap, isTypeMatch, periodLabel, summarize, tempScale, weekdayLabel,
+  dayGap, formatGap, highlightSentence, isTypeMatch, periodLabel, readersSentence,
+  summarize, tempScale, weekdayLabel,
 } from '../weekReview'
 
 const META_STYLE = {
@@ -153,10 +156,20 @@ function Fact({ title, children }) {
   )
 }
 
-export default function WeekReview({ week }) {
-  const { days, highlight, readers, sample } = week
-  const { averageGap, matches, total } = summarize(days)
-  const scale = tempScale(days)
+export default function WeekReview() {
+  const [days, setDays] = useState(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    fetchWeek()
+      .then((week) => { if (!cancelled) setDays(week.days) })
+      .catch(() => { if (!cancelled) setFailed(true) })
+    return () => { cancelled = true }
+  }, [])
+
+  // Un jour sans prévision archivée ou sans observation ne se compare pas.
+  const compared = days?.filter((d) => d.forecast && d.observed) ?? []
 
   return (
     <div style={{ maxWidth: 720 }}>
@@ -172,9 +185,51 @@ export default function WeekReview({ week }) {
         La semaine dernière
       </h2>
       <p style={{ margin: '8px 0 0', color: T.inkSoft, fontSize: 14 }}>
-        Vos prévisions de la veille, comparées au temps qu&apos;il a fait. {periodLabel(days)}.
+        Vos prévisions de la veille, comparées au temps qu&apos;il a fait.
+        {days && ` ${periodLabel(days)}.`}
       </p>
 
+      {failed ? (
+        <Message>Impossible de charger le bilan.</Message>
+      ) : !days ? (
+        <Message>Chargement…</Message>
+      ) : compared.length === 0 ? (
+        <Message>Pas encore de bilan : aucune prévision archivée pour cette semaine.</Message>
+      ) : (
+        <Comparison days={compared} />
+      )}
+
+      {days && (
+        <div className="adm-week-facts">
+          {compared.length > 0 && <Fact title="À retenir">{highlightSentence(compared)}</Fact>}
+          <Fact title="Lecteurs">{readersSentence(days)}</Fact>
+        </div>
+      )}
+
+      {compared.length > 0 && (
+        <div style={{ ...META_STYLE, marginTop: 4 }}>
+          Observations :{' '}
+          <a href="https://open-meteo.com/" style={{ color: 'inherit' }}>Open-Meteo</a>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Message({ children }) {
+  return (
+    <p style={{ margin: '28px 0 12px', fontFamily: T.serif, fontSize: 22, color: T.inkSoft }}>
+      {children}
+    </p>
+  )
+}
+
+function Comparison({ days }) {
+  const { averageGap, matches, total } = summarize(days)
+  const scale = tempScale(days)
+
+  return (
+    <>
       <p className="adm-week-summary" style={{ fontFamily: T.serif }}>
         Vous étiez à <em>{formatGap(averageGap)}</em> près en moyenne, avec le bon temps{' '}
         <em style={{ whiteSpace: 'nowrap' }}>
@@ -226,13 +281,6 @@ export default function WeekReview({ week }) {
           <DayRow key={day.iso} day={day} scale={scale} />
         ))}
       </div>
-
-      <div className="adm-week-facts">
-        <Fact title="À retenir">{highlight}</Fact>
-        <Fact title="Lecteurs">{readers}</Fact>
-      </div>
-
-      {sample && <div style={{ ...META_STYLE, marginTop: 4 }}>Données d&apos;exemple</div>}
-    </div>
+    </>
   )
 }

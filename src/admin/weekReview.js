@@ -1,8 +1,9 @@
-// Calculs du bilan « La semaine dernière » : prévisions de la veille comparées
-// au temps observé. Chaque jour : { iso, forecast, observed }, où forecast et
-// observed valent { type, min, max }.
+import { LEVEL_META } from '../vigilance'
 
-const DAY = 86_400_000
+// Calculs du bilan « La semaine dernière » : prévisions de la veille comparées
+// au temps observé. Chaque jour, tel que renvoyé par /api/week :
+// { iso, forecast, observed, visits, vigilance }, où forecast et observed valent
+// { type, min, max }, ou null quand la donnée manque.
 
 const utc = (iso) => new Date(`${iso}T00:00:00Z`)
 const format = (iso, options) =>
@@ -54,30 +55,54 @@ export function periodLabel(days) {
   return `Du ${start} au ${format(last, { day: 'numeric', month: 'long' })}`
 }
 
-const sampleDay = (index, forecast, observed) => {
-  const [type, min, max] = forecast
-  const [obsType, obsMin, obsMax] = observed
-  return {
-    iso: new Date(utc('2026-12-14').getTime() + index * DAY).toISOString().slice(0, 10),
-    forecast: { type, min, max },
-    observed: { type: obsType, min: obsMin, max: obsMax },
-  }
+const weekdayName = (iso) => format(iso, { weekday: 'long' })
+
+// Sujet de la phrase « À retenir » selon le temps observé.
+const TYPE_SUBJECT = {
+  sun:      'Le soleil',
+  partly:   'Les éclaircies',
+  cloud:    'Le ciel couvert',
+  rain:     'Les averses',
+  downpour: 'La pluie continue',
+  drizzle:  'La bruine',
+  storm:    "L'orage",
+  snow:     'La neige',
+  sleet:    'La neige fondue',
+  fog:      'Le brouillard',
+  hail:     'La grêle',
 }
 
-// Données d'exemple : l'API ne garde que le bulletin en cours, sans historique
-// des prévisions, ni relevés observés, ni compteur de visites. `sample: true`
-// affiche la mention « Données d'exemple » à l'écran.
-export const SAMPLE_WEEK = {
-  sample: true,
-  days: [
-    sampleDay(0, ['cloud', 1, 6], ['cloud', 0, 7]),
-    sampleDay(1, ['partly', 2, 8], ['partly', 2, 9]),
-    sampleDay(2, ['rain', 4, 9], ['downpour', 3, 7]),
-    sampleDay(3, ['partly', 3, 7], ['fog', 1, 4]),
-    sampleDay(4, ['snow', -1, 4], ['snow', -2, 4]),
-    sampleDay(5, ['cloud', -2, 2], ['cloud', -3, 3]),
-    sampleDay(6, ['sun', 0, 5], ['sun', 0, 7]),
-  ],
-  highlight: 'Le brouillard de jeudi a coûté 3° sur la maximale.',
-  readers: '312 visites, dont 58 jeudi pendant la vigilance orange.',
+// « À retenir » : le jour au plus gros écart, sur sa température la plus ratée.
+export function highlightSentence(days) {
+  const worst = days.reduce((a, b) => (dayGap(b) > dayGap(a) ? b : a))
+  if (dayGap(worst) === 0) return 'Températures justes toute la semaine.'
+
+  const { iso, forecast, observed } = worst
+  const minDiff = observed.min - forecast.min
+  const maxDiff = observed.max - forecast.max
+  const onMax = Math.abs(maxDiff) >= Math.abs(minDiff)
+  const diff = onMax ? maxDiff : minDiff
+  const temp = onMax ? 'la maximale' : 'la minimale'
+  const degrees = `${Math.abs(diff)}°`
+
+  if (isTypeMatch(worst)) {
+    const name = weekdayName(iso)
+    return `${name.charAt(0).toUpperCase()}${name.slice(1)}, ${temp} a fini ${degrees} ${diff > 0 ? 'au-dessus' : 'en dessous'} de votre prévision.`
+  }
+  const subject = TYPE_SUBJECT[observed.type]
+  const verb = subject.startsWith('Les ') ? 'ont' : 'a'
+  const effect = diff < 0 ? `coûté ${degrees} sur ${temp}` : `ajouté ${degrees} à ${temp}`
+  return `${subject} de ${weekdayName(iso)} ${verb} ${effect}.`
+}
+
+// « Lecteurs » : total de la semaine et jour le plus lu.
+export function readersSentence(days) {
+  const total = days.reduce((sum, d) => sum + d.visits, 0)
+  if (total === 0) return 'Aucune visite comptée.'
+  const best = days.reduce((a, b) => (b.visits > a.visits ? b : a))
+  const visits = `${total.toLocaleString('fr-FR')} visite${total > 1 ? 's' : ''}`
+  const level = LEVEL_META[best.vigilance]
+  const during = level ? ` pendant la vigilance ${level.label.toLowerCase()}` : ''
+  if (best.visits === total) return `${visits}, ${weekdayName(best.iso)}${during}.`
+  return `${visits}, dont ${best.visits.toLocaleString('fr-FR')} ${weekdayName(best.iso)}${during}.`
 }

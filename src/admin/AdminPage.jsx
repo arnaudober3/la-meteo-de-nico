@@ -13,7 +13,6 @@ import DayEditor from './components/DayEditor'
 import AdviceEditor from './components/AdviceEditor'
 import VigilanceEditor from './components/VigilanceEditor'
 import WeekReview from './components/WeekReview'
-import { SAMPLE_WEEK } from './weekReview'
 import { clearToken } from './auth'
 
 function AdminLayout() {
@@ -111,7 +110,7 @@ function AdminLayout() {
           ) : selectedId === '__advice' ? (
             <AdviceEditor />
           ) : selectedId === '__week' ? (
-            <WeekReview week={SAMPLE_WEEK} />
+            <WeekReview />
           ) : (
             <DayEditor day={day} />
           )}
