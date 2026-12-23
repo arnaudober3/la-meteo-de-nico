@@ -42,3 +42,5 @@ export const TYPE_LABEL = {
   fog:      'Brouillard',
   hail:     'Grêle',
 }
+
+export const FR_MONTHS = ['jan', 'fév', 'mar', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc']

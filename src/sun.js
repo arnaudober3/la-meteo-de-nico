@@ -3,8 +3,8 @@
 
 // Mulhouse — same coordinates as the JSON-LD block in index.html. The bulletin
 // only ever covers this city.
-const LATITUDE = 47.7508
-const LONGITUDE = 7.3359
+export const LATITUDE = 47.7508
+export const LONGITUDE = 7.3359
 
 // Sun's center is 0.833° below the horizon at sunrise/sunset (refraction + radius).
 const ZENITH = 90.833

@@ -1,12 +1,10 @@
 import WeatherIcon from '../WeatherIcon'
-import { T, TYPE_LABEL } from '../theme'
+import { FR_MONTHS, T, TYPE_LABEL } from '../theme'
 import { useAdmin } from '../useAdmin'
 import Field from './Field'
 import FormSection from './FormSection'
 import NumberStep from './NumberStep'
 import TypeChips from './TypeChips'
-
-const FR_MONTHS = ['jan', 'fév', 'mar', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc']
 
 function getMonthLabel(startDate, dayIndex) {
   if (!startDate) return ''
