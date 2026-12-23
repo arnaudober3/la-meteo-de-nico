@@ -195,6 +195,30 @@ export default function DayPicker({ selectedId, onSelect }) {
         {selectedId === '__advice' && <SelectedBar />}
         💬 Note de Nicolas
       </Reveal>
+
+      <Reveal delaySeconds={11 * 0.05} style={{ ...SECTION_LABEL_STYLE, padding: '20px 8px 10px' }}>Suivi</Reveal>
+      <Reveal
+        as="button"
+        delaySeconds={12 * 0.05}
+        type="button"
+        onClick={() => onSelect('__week')}
+        style={{
+          ...BUTTON_BASE,
+          padding: '14px 12px',
+          background: selectedId === '__week' ? T.cardAlt : 'transparent',
+          fontSize: 13,
+          fontWeight: 500,
+        }}
+        onMouseEnter={(e) => {
+          if (selectedId !== '__week') e.currentTarget.style.background = `${T.cardAlt}80`
+        }}
+        onMouseLeave={(e) => {
+          if (selectedId !== '__week') e.currentTarget.style.background = 'transparent'
+        }}
+      >
+        {selectedId === '__week' && <SelectedBar />}
+        La semaine dernière
+      </Reveal>
     </aside>
   )
 }

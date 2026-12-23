@@ -12,6 +12,8 @@ import DayPicker from './components/DayPicker'
 import DayEditor from './components/DayEditor'
 import AdviceEditor from './components/AdviceEditor'
 import VigilanceEditor from './components/VigilanceEditor'
+import WeekReview from './components/WeekReview'
+import { SAMPLE_WEEK } from './weekReview'
 import { clearToken } from './auth'
 
 function AdminLayout() {
@@ -63,6 +65,7 @@ function AdminLayout() {
             type="button"
             className="adm-btn ghost adm-mobile-back"
             onClick={() => setMobileView('list')}
+            aria-label="Retour à la liste"
           >
             ←
           </button>
@@ -107,6 +110,8 @@ function AdminLayout() {
             <VigilanceEditor />
           ) : selectedId === '__advice' ? (
             <AdviceEditor />
+          ) : selectedId === '__week' ? (
+            <WeekReview week={SAMPLE_WEEK} />
           ) : (
             <DayEditor day={day} />
           )}
