@@ -21,7 +21,12 @@ function App() {
 
   useEffect(() => {
     let cancelled = false
-    checkAuth().then((valid) => { if (!cancelled) setIsAdmin(valid) })
+    checkAuth().then((valid) => {
+      if (cancelled) return
+      setIsAdmin(valid)
+      // Nicolas ne compte pas dans ses propres lecteurs.
+      if (!valid) fetch('/api/visit', { method: 'POST' }).catch(() => {})
+    })
     fetch('/api/forecast')
       .then(async (res) => {
         if (res.status === 404) return { empty: true }

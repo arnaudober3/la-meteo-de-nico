@@ -220,6 +220,39 @@
   padding: 32px 40px;
 }
 
+/* ── Bilan de la semaine ── */
+.adm-week-summary {
+  margin: 28px 0 0;
+  font-size: 32px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.adm-week-row {
+  display: grid;
+  grid-template-columns: 84px 176px minmax(0, 1fr) 60px;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 20px;
+}
+.adm-week-head {
+  align-items: start;
+  padding-block: 10px;
+}
+.adm-week-type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adm-week-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+  margin-top: 12px;
+}
+.adm-week-fact {
+  padding: 16px 0;
+}
+
 /* ── Back button: desktop hidden, mobile shown ── */
 .adm-mobile-back {
   display: none;
@@ -250,6 +283,30 @@
 
   .adm-editor-section {
     padding: 20px 16px;
+  }
+
+  .adm-week-summary {
+    font-size: 24px;
+  }
+  .adm-week-row {
+    grid-template-columns: 52px 64px minmax(0, 1fr) 44px;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .adm-week-head {
+    padding-block: 10px;
+  }
+  .adm-week-type {
+    gap: 4px;
+  }
+  .adm-week-type-label {
+    display: none;
+  }
+  .adm-week-facts {
+    grid-template-columns: 1fr;
+  }
+  .adm-week-fact + .adm-week-fact {
+    border-top: 1px solid var(--adm-line);
   }
 
   .adm-mobile-back {
