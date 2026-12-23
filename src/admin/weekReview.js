@@ -1,7 +1,7 @@
 import { LEVEL_META } from '../vigilance'
 
 // Calculs du bilan « La semaine dernière » : prévisions de la veille comparées
-// au temps observé. Chaque jour, tel que renvoyé par /api/week :
+// au temps observé. Chaque jour, tel que renvoyé par fetchWeek :
 // { iso, forecast, observed, visits, vigilance }, où forecast et observed valent
 // { type, min, max }, ou null quand la donnée manque.
 

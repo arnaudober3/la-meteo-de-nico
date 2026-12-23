@@ -1,11 +1,18 @@
-import { describe, it, expect, afterEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import { WEEK } from '../../test/weekFixture'
+import { fetchWeek } from '../fetchWeek'
 import WeekReview from './WeekReview'
 
-function renderWeek(days, { ok = true, status = 200 } = {}) {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok, status, json: async () => ({ days }) }))
+vi.mock('../fetchWeek', () => ({ fetchWeek: vi.fn() }))
+
+function renderWeek(days, observationsFailed = false) {
+  fetchWeek.mockResolvedValue({ days, observationsFailed })
+  return renderReview()
+}
+
+function renderReview() {
   return render(
     <ThemeProvider>
       <WeekReview />
@@ -14,8 +21,8 @@ function renderWeek(days, { ok = true, status = 200 } = {}) {
 }
 
 describe('WeekReview', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
+  beforeEach(() => {
+    fetchWeek.mockReset()
   })
 
   it('sums up the week and compares each day', async () => {
@@ -46,8 +53,15 @@ describe('WeekReview', () => {
     expect(screen.queryByText('À retenir')).toBeNull()
   })
 
+  it('keeps the readers when only the observations are down', async () => {
+    renderWeek(WEEK.map((d) => ({ ...d, observed: null })), true)
+    expect(await screen.findByText(/Observations indisponibles/)).toBeInTheDocument()
+    expect(screen.getByText(/^312 visites/)).toBeInTheDocument()
+  })
+
   it('reports a loading failure', async () => {
-    renderWeek([], { ok: false, status: 502 })
+    fetchWeek.mockRejectedValue(new Error('HTTP 500'))
+    renderReview()
     expect(await screen.findByText('Impossible de charger le bilan.')).toBeInTheDocument()
   })
 })

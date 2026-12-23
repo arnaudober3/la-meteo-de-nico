@@ -1,11 +1,11 @@
+import { LATITUDE, LONGITUDE } from '../sun'
+
 // Temps observé à Mulhouse, via Open-Meteo (sans clé, usage non commercial,
 // attribution requise). Ce sont des analyses de modèle, pas une station.
 // On interroge l'API forecast et non l'archive, publiée avec plusieurs jours de
 // retard : le lundi, il faut déjà le dimanche.
-
-// Mêmes coordonnées que src/sun.js.
-const LATITUDE = 47.7508
-const LONGITUDE = 7.3359
+// Appelée depuis le navigateur, pas depuis une Function : le quota est par IP, et
+// celles de Cloudflare sont partagées (429 dès que d'autres l'ont épuisé).
 
 // Mêmes bornes que les cellules Matin / Après-midi du site (06:00 — 19:00).
 const DAY_START = 6

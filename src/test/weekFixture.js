@@ -1,4 +1,4 @@
-// Semaine de référence (celle de la maquette), au format de /api/week.
+// Semaine de référence (celle de la maquette), au format de fetchWeek.
 const day = (iso, forecast, observed, visits, vigilance = '') => {
   const [type, min, max] = forecast
   const [obsType, obsMin, obsMax] = observed

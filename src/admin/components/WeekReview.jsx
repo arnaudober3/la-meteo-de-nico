@@ -157,17 +157,18 @@ function Fact({ title, children }) {
 }
 
 export default function WeekReview() {
-  const [days, setDays] = useState(null)
+  const [week, setWeek] = useState(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     let cancelled = false
     fetchWeek()
-      .then((week) => { if (!cancelled) setDays(week.days) })
+      .then((data) => { if (!cancelled) setWeek(data) })
       .catch(() => { if (!cancelled) setFailed(true) })
     return () => { cancelled = true }
   }, [])
 
+  const days = week?.days
   // Un jour sans prévision archivée ou sans observation ne se compare pas.
   const compared = days?.filter((d) => d.forecast && d.observed) ?? []
 
@@ -193,6 +194,8 @@ export default function WeekReview() {
         <Message>Impossible de charger le bilan.</Message>
       ) : !days ? (
         <Message>Chargement…</Message>
+      ) : week.observationsFailed ? (
+        <Message>Observations indisponibles, réessayez plus tard.</Message>
       ) : compared.length === 0 ? (
         <Message>Pas encore de bilan : aucune prévision archivée pour cette semaine.</Message>
       ) : (

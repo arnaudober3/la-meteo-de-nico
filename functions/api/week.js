@@ -1,6 +1,5 @@
 import { verifyJWT } from '../_shared/jwt.js'
 import { lastWeek, parisToday } from '../_shared/dates.js'
-import { fetchObservations } from '../_shared/observations.js'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -36,17 +35,6 @@ export async function onRequestGet({ request, env }) {
     .bind(start, end)
     .all()
 
-  let observations = new Map()
-  // Sans prévision archivée, il n'y a rien à comparer : pas d'appel externe.
-  if (forecasts.length > 0) {
-    try {
-      observations = await fetchObservations(start, end)
-    } catch (err) {
-      console.error('Observations indisponibles', err)
-      return json({ error: 'Observations indisponibles' }, 502)
-    }
-  }
-
   return json({
     days: week.map((iso) => {
       const f = forecasts.find((row) => row.target_date === iso)
@@ -54,7 +42,6 @@ export async function onRequestGet({ request, env }) {
       return {
         iso,
         forecast: f ? { type: f.type, min: f.min, max: f.max } : null,
-        observed: observations.get(iso) ?? null,
         visits: s?.visits ?? 0,
         vigilance: s?.vigilance ?? '',
       }
