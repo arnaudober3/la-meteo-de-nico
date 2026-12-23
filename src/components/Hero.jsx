@@ -1,5 +1,6 @@
 import { HF, WEATHER_TINT, tempColor } from '../theme'
 import { vig, sortVigilances, LEVEL_META, PHENO_META } from '../vigilance'
+import { sunTimes } from '../sun'
 import WeatherIcon from './WeatherIcon'
 import PhenoGlyph from './PhenoGlyph'
 import Reveal from './Reveal'
@@ -27,6 +28,7 @@ export default function Hero({ day, startDate, vigilances }) {
   const vigs = empty ? [] : sortVigilances(vigilances ?? [])
   // Left accent bar takes the color of the highest-priority (first after sort).
   const c = vigs.length ? vig(vigs[0].level) : null
+  const sun = sunTimes(startDate)
 
   return (
     <Reveal as="section" delay={2} className="smn-hero" style={{
@@ -219,9 +221,9 @@ export default function Hero({ day, startDate, vigilances }) {
             gridTemplateColumns: "1fr 1px 1fr",
           }}>
             {[
-              { lbl: "Matin",      type: day.am, sub: "06:00 — 12:00" },
+              { lbl: "Matin",      type: day.am, sub: "06:00 — 12:00", sunLbl: "Lever",   sunTime: sun?.sunrise },
               null,
-              { lbl: "Après-midi", type: day.pm, sub: "12:00 — 19:00" },
+              { lbl: "Après-midi", type: day.pm, sub: "12:00 — 19:00", sunLbl: "Coucher", sunTime: sun?.sunset },
             ].map((p, i) => {
               if (!p) return <div key={i} className="smn-hero-split-divider" style={{ background: HF.hairline, alignSelf: "stretch" }} />
               return (
@@ -237,6 +239,18 @@ export default function Hero({ day, startDate, vigilances }) {
                       color: HF.inkFaint, marginTop: 6, letterSpacing: ".05em",
                     }}>{p.sub}</div>
                   </div>
+                  {p.sunTime && (
+                    <div style={{ marginLeft: "auto", textAlign: "right" }}>
+                      <div style={{
+                        fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10,
+                        letterSpacing: ".14em", textTransform: "uppercase", color: HF.inkFaint,
+                      }}>{p.sunLbl}</div>
+                      <div style={{
+                        fontFamily: "'Newsreader', Georgia, serif", fontStyle: "italic",
+                        fontSize: 22, color: HF.ink, lineHeight: 1, marginTop: 5,
+                      }}>{p.sunTime}</div>
+                    </div>
+                  )}
                 </div>
               )
             })}
