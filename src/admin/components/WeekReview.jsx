@@ -183,7 +183,7 @@ export default function WeekReview() {
           letterSpacing: '-0.01em',
         }}
       >
-        La semaine dernière
+        Les 7 derniers jours
       </h2>
       <p style={{ margin: '8px 0 0', color: T.inkSoft, fontSize: 14 }}>
         Vos prévisions de la veille, comparées au temps qu&apos;il a fait.
@@ -197,7 +197,7 @@ export default function WeekReview() {
       ) : week.observationsFailed ? (
         <Message>Observations indisponibles, réessayez plus tard.</Message>
       ) : compared.length === 0 ? (
-        <Message>Pas encore de bilan : aucune prévision archivée pour cette semaine.</Message>
+        <Message>Pas encore de bilan : aucune prévision archivée pour ces 7 jours.</Message>
       ) : (
         <Comparison days={compared} />
       )}

@@ -1,5 +1,5 @@
 import { verifyJWT } from '../_shared/jwt.js'
-import { lastWeek, parisToday } from '../_shared/dates.js'
+import { lastSevenDays, parisToday } from '../_shared/dates.js'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -22,7 +22,7 @@ export async function onRequestGet({ request, env }) {
   const payload = await verifyJWT(token, env.JWT_SECRET)
   if (!payload) return json({ error: 'Token invalide ou expiré' }, 401)
 
-  const week = lastWeek(parisToday())
+  const week = lastSevenDays(parisToday())
   const start = week[0]
   const end = week[6]
 

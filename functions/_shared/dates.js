@@ -10,9 +10,7 @@ export function addDays(iso, n) {
   return d.toISOString().slice(0, 10)
 }
 
-// Les 7 jours, du lundi au dimanche, de la dernière semaine terminée.
-export function lastWeek(today) {
-  const sinceMonday = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7
-  const monday = addDays(today, -sinceMonday - 7)
-  return Array.from({ length: 7 }, (_, i) => addDays(monday, i))
+// Les 7 derniers jours terminés, du plus ancien à hier.
+export function lastSevenDays(today) {
+  return Array.from({ length: 7 }, (_, i) => addDays(today, i - 7))
 }
