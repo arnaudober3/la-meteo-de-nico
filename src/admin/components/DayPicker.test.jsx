@@ -30,7 +30,7 @@ function renderPicker({ selectedId = 'd0', onSelect = vi.fn() } = {}) {
 describe('DayPicker', () => {
   it('renders all 7 day rows plus the Vigilance, Note and week review buttons', () => {
     renderPicker()
-    // 7 day buttons + Vigilance + Note + La semaine dernière = 10 buttons.
+    // 7 day buttons + Vigilance + Note + Les 7 derniers jours = 10 buttons.
     expect(screen.getAllByRole('button')).toHaveLength(10)
     // Menu label uses the plural "Vigilances" (a day can have several).
     expect(screen.getByRole('button', { name: /Vigilances/ })).toBeInTheDocument()
@@ -50,7 +50,7 @@ describe('DayPicker', () => {
     expect(onSelect).toHaveBeenCalledWith('__vigilance')
     fireEvent.click(screen.getByRole('button', { name: /Note de Nicolas/ }))
     expect(onSelect).toHaveBeenCalledWith('__advice')
-    fireEvent.click(screen.getByRole('button', { name: 'La semaine dernière' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Les 7 derniers jours' }))
     expect(onSelect).toHaveBeenCalledWith('__week')
   })
 

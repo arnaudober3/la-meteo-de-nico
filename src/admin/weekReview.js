@@ -1,6 +1,6 @@
 import { LEVEL_META } from '../vigilance'
 
-// Calculs du bilan « La semaine dernière » : prévisions de la veille comparées
+// Calculs du bilan « Les 7 derniers jours » : prévisions de la veille comparées
 // au temps observé. Chaque jour, tel que renvoyé par fetchWeek :
 // { iso, forecast, observed, visits, vigilance }, où forecast et observed valent
 // { type, min, max }, ou null quand la donnée manque.
@@ -75,7 +75,7 @@ const TYPE_SUBJECT = {
 // « À retenir » : le jour au plus gros écart, sur sa température la plus ratée.
 export function highlightSentence(days) {
   const worst = days.reduce((a, b) => (dayGap(b) > dayGap(a) ? b : a))
-  if (dayGap(worst) === 0) return 'Températures justes toute la semaine.'
+  if (dayGap(worst) === 0) return 'Températures justes sur les 7 jours.'
 
   const { iso, forecast, observed } = worst
   const minDiff = observed.min - forecast.min
@@ -95,7 +95,7 @@ export function highlightSentence(days) {
   return `${subject} de ${weekdayName(iso)} ${verb} ${effect}.`
 }
 
-// « Lecteurs » : total de la semaine et jour le plus lu.
+// « Lecteurs » : total des 7 jours et jour le plus lu.
 export function readersSentence(days) {
   const total = days.reduce((sum, d) => sum + d.visits, 0)
   if (total === 0) return 'Aucune visite comptée.'

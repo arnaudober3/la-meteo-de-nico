@@ -217,7 +217,7 @@ export default function DayPicker({ selectedId, onSelect }) {
         }}
       >
         {selectedId === '__week' && <SelectedBar />}
-        La semaine dernière
+        Les 7 derniers jours
       </Reveal>
     </aside>
   )

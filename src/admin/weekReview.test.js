@@ -54,7 +54,7 @@ describe('weekReview', () => {
     expect(highlightSentence([day('partly', 4, 7)])).toBe(
       'Les éclaircies de lundi ont ajouté 3° à la minimale.',
     )
-    expect(highlightSentence([day('sun', 1, 6)])).toBe('Températures justes toute la semaine.')
+    expect(highlightSentence([day('sun', 1, 6)])).toBe('Températures justes sur les 7 jours.')
   })
 
   it('sums up readers, with the vigilance of the busiest day', () => {
