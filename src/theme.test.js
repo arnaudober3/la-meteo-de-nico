@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { HF, TYPE_LABEL, tempColor } from './theme'
+import { HF, TYPE_LABEL } from './theme'
 
 describe('theme tokens', () => {
   it('maps every HF key to a var(--c-*) reference (no hard-coded hex)', () => {
@@ -33,11 +33,5 @@ describe('theme tokens', () => {
     ]
     expect(Object.keys(TYPE_LABEL).sort()).toEqual([...types].sort())
     for (const type of types) expect(TYPE_LABEL[type]).toBeTruthy()
-  })
-
-  it('tempColor(20) still returns an rgb() string (unchanged behavior)', () => {
-    expect(tempColor(20)).toMatch(/^rgb\(\d+,\d+,\d+\)$/)
-    // Spot-check the computed value is stable for a known input.
-    expect(tempColor(20)).toBe('rgb(207,120,86)')
   })
 })

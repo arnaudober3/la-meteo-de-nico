@@ -1,157 +1,99 @@
-import WeatherIcon from '../WeatherIcon'
-import { FR_MONTHS, T, TYPE_LABEL } from '../theme'
+import { useState } from 'react'
+import WeatherIcon from '../../components/WeatherIcon'
+import { WIND } from '../../sky/bulletin'
+import { TYPE_LABEL } from '../../theme'
+import { dayName, isHidden, precipLabel, stepValue, withWeather } from '../editor'
 import { useAdmin } from '../useAdmin'
-import Field from './Field'
-import FormSection from './FormSection'
-import NumberStep from './NumberStep'
-import TypeChips from './TypeChips'
+import { BackGlyph, MinusGlyph, NextGlyph, PlusGlyph } from './Glyphs'
+import NumberField from './NumberField'
+import TitleField from './TitleField'
+import UnsureSwitch from './UnsureSwitch'
+import WeatherGrid from './WeatherGrid'
+import WindRose from './WindRose'
 
-function getMonthLabel(startDate, dayIndex) {
-  if (!startDate) return ''
-  const d = new Date(startDate + 'T12:00:00')
-  d.setDate(d.getDate() + dayIndex)
-  return FR_MONTHS[d.getMonth()]
+const HALVES = [
+  ['am', 'Matin'],
+  ['pm', 'Après-midi'],
+]
+
+function StepRow({ day, index, field, label, onChange }) {
+  const hidden = Boolean(day[field]) && isHidden(day, index, field)
+  const step = (direction) => onChange({ [field]: stepValue(day, field, direction) })
+  return (
+    <div className="adm-row">
+      <span>
+        {label}
+        {hidden && <small>non affiché</small>}
+      </span>
+      <button type="button" className="adm-step" aria-label={`${label} : moins`} onClick={() => step(-1)}>
+        <MinusGlyph />
+      </button>
+      <NumberField day={day} index={index} field={field} label={label} onChange={onChange} />
+      <button type="button" className="adm-step" aria-label={`${label} : plus`} onClick={() => step(1)}>
+        <PlusGlyph />
+      </button>
+    </div>
+  )
 }
 
-export default function DayEditor({ day }) {
-  const { patchDay, state } = useAdmin()
-  const dayLabel = day.day.charAt(0) + day.day.slice(1).toLowerCase()
-  const dayIndex = parseInt(day.id.slice(1), 10)
-  const month = getMonthLabel(state.startDate, dayIndex)
+/** Téléphone : un jour à la fois. */
+export default function DayEditor({ index, onOpen, onBack }) {
+  const { state, patchDay } = useAdmin()
+  const [part, setPart] = useState('am')
+  const day = state.days[index]
+  const onChange = (p) => patchDay(index, p)
+  const row = { day, index, onChange }
 
   return (
-    <div style={{ maxWidth: 720 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 28 }}>
-        <div
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: 12,
-            background: T.cardAlt,
-            display: 'grid',
-            placeItems: 'center',
-          }}
-        >
-          <WeatherIcon type={day.type} size={42} />
-        </div>
-        <div>
-          <div
-            style={{
-              fontFamily: T.mono,
-              fontSize: 10,
-              letterSpacing: '.16em',
-              textTransform: 'uppercase',
-              color: T.inkFaint,
-            }}
-          >
-            Édition
-          </div>
-          <h2
-            style={{
-              margin: '4px 0 0',
-              fontFamily: T.serif,
-              fontSize: 28,
-              fontWeight: 500,
-              letterSpacing: '-0.01em',
-            }}
-          >
-            {dayLabel}. {String(day.date).padStart(2, '0')} {month}
-          </h2>
-        </div>
+    <>
+      <div className="adm-day-head">
+        <button type="button" className="adm-btn is-round" aria-label="Retour à la semaine" onClick={onBack}>
+          <BackGlyph />
+        </button>
+        <h1>{dayName(state, index)}</h1>
+        {index < state.days.length - 1 && (
+          <button type="button" className="adm-btn is-soft" onClick={() => onOpen(index + 1)}>
+            {dayName(state, index + 1).split(' ')[0]}
+            <NextGlyph />
+          </button>
+        )}
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-
-        <FormSection title="Météo">
-          <Field label="Condition" style={{ marginBottom: 14 }}>
-            <input
-              className="adm-input"
-              value={day.cond}
-              onChange={(e) => patchDay(day.id, { cond: e.target.value })}
-            />
-          </Field>
-          <Field label="Vue d'ensemble" style={{ marginBottom: 14 }}>
-            <TypeChips
-              value={day.type}
-              onChange={(v) => patchDay(day.id, { type: v, cond: TYPE_LABEL[v] })}
-            />
-          </Field>
-          <div className="adm-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-            <Field label="Matin">
-              <TypeChips
-                value={day.am}
-                onChange={(v) => patchDay(day.id, { am: v })}
-                size="sm"
-              />
-            </Field>
-            <Field label="Après-midi">
-              <TypeChips
-                value={day.pm}
-                onChange={(v) => patchDay(day.id, { pm: v })}
-                size="sm"
-              />
-            </Field>
-          </div>
-        </FormSection>
-
-        <FormSection title="Températures (°C)">
-          <div className="adm-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-            <Field label="Minimum">
-              <NumberStep value={day.min} onChange={(v) => patchDay(day.id, { min: v })} />
-            </Field>
-            <Field label="Maximum">
-              <NumberStep value={day.max} onChange={(v) => patchDay(day.id, { max: v })} />
-            </Field>
-          </div>
-        </FormSection>
-
-        <FormSection title="Mesures complémentaires">
-          <div className="adm-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
-            <Field label="Fiabilité %">
-              <NumberStep
-                value={day.reliability ?? 0}
-                min={0}
-                max={100}
-                onChange={(v) => patchDay(day.id, { reliability: v })}
-              />
-            </Field>
-            <Field label="Précip. %">
-              <NumberStep
-                value={day.pop ?? 0}
-                min={0}
-                max={100}
-                onChange={(v) => patchDay(day.id, { pop: v })}
-              />
-            </Field>
-          </div>
-          <div className="adm-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-            <Field label="Vent (km/h)">
-              <NumberStep
-                value={day.wind ?? 0}
-                min={0}
-                max={200}
-                onChange={(v) => patchDay(day.id, { wind: v })}
-              />
-            </Field>
-            <Field label="Direction du vent" style={{ display: 'flex', flexDirection: 'column' }}>
-              <div className="adm-chip-row" style={{ flex: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-                {['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'].map((dir) => (
-                  <button
-                    key={dir}
-                    type="button"
-                    className="adm-chip"
-                    aria-pressed={day.windDir === dir}
-                    onClick={() => patchDay(day.id, { windDir: day.windDir === dir ? '' : dir })}
-                    style={{ padding: '4px 10px', fontFamily: 'var(--adm-mono, monospace)', fontSize: 12 }}
-                  >
-                    {dir}
-                  </button>
-                ))}
-              </div>
-            </Field>
-          </div>
-        </FormSection>
+      <div className="adm-halves">
+        {HALVES.map(([key, label]) => (
+          <button key={key} type="button" aria-pressed={part === key} onClick={() => setPart(key)}>
+            {day[key] ? <WeatherIcon type={day[key]} label="" /> : <PlusGlyph />}
+            <span>{label}</span>
+            <strong>{day[key] ? TYPE_LABEL[day[key]] : 'À choisir'}</strong>
+          </button>
+        ))}
       </div>
-    </div>
+      <WeatherGrid
+        value={day[part]}
+        label={HALVES.find(([key]) => key === part)[1]}
+        onChange={(type) => onChange(withWeather(day, part, type))}
+      />
+
+      <label className="adm-title-field">
+        Titre affiché
+        <TitleField day={day} onChange={onChange} placeholder="Choisissez d'abord le temps" disabled={!day.type} />
+      </label>
+
+      <StepRow {...row} field="min" label="Minimum" />
+      <StepRow {...row} field="max" label="Maximum" />
+      <StepRow {...row} field="pop" label={precipLabel(day)} />
+      <StepRow {...row} field="wind" label="Vent" />
+      <div className="adm-row is-rose">
+        <span>
+          Le vent vient
+          {day.windDir && <strong>{WIND[day.windDir].from}</strong>}
+        </span>
+        <WindRose value={day.windDir} onChange={(windDir) => onChange({ windDir })} />
+      </div>
+      <div className="adm-row">
+        <span>À confirmer</span>
+        <UnsureSwitch day={day} label="À confirmer" onChange={onChange} />
+      </div>
+    </>
   )
 }

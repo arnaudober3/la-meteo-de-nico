@@ -1,57 +1,35 @@
-import Reveal from '../../components/Reveal'
-import { T } from '../theme'
+const VIEWS = [
+  ['bulletin', 'Bulletin'],
+  ['bilan', 'Bilan'],
+]
 
-export default function AdminHeader({ title, subtitle, children }) {
+/** Sans `view` (chargement, erreur) : le nom du site seul. */
+export default function AdminHeader({ view, onView, onLogout }) {
   return (
-    <Reveal
-      as="header"
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '18px 28px',
-        borderBottom: `1px solid ${T.line}`,
-        background: T.card,
-        gap: 18,
-        flexWrap: 'wrap',
-      }}
-    >
-      <div>
-        <a
-          href="/"
-          style={{
-            fontFamily: T.mono,
-            fontSize: 10,
-            letterSpacing: '.18em',
-            textTransform: 'uppercase',
-            color: T.inkFaint,
-            marginBottom: 10,
-            textDecoration: 'underline',
-            textUnderlineOffset: 3,
-            display: 'inline-block',
-          }}
-          onMouseEnter={e => e.currentTarget.style.color = T.ink}
-          onMouseLeave={e => e.currentTarget.style.color = T.inkFaint}
-        >
-          ← Site Météo Nicolas
-        </a>
-        <h1
-          style={{
-            margin: 0,
-            fontFamily: T.serif,
-            fontSize: 26,
-            fontWeight: 500,
-            color: T.ink,
-            letterSpacing: '-0.01em',
-          }}
-        >
-          {title}
-        </h1>
-        {subtitle && (
-          <div style={{ marginTop: 4, fontSize: 13, color: T.inkSoft }}>{subtitle}</div>
-        )}
-      </div>
-      <div style={{ display: 'flex', alignItems: 'center', flex: 1, gap: 10 }}>{children}</div>
-    </Reveal>
+    <header className="adm-header">
+      <strong>La Météo de Nico</strong>
+      {view && (
+        <>
+          <nav className="adm-tabs" aria-label="Admin">
+            {VIEWS.map(([key, label]) => (
+              <button key={key} type="button" aria-current={view === key ? 'page' : undefined} onClick={() => onView(key)}>
+                {label}
+              </button>
+            ))}
+          </nav>
+          <SiteLinks className="adm-header-links" onLogout={onLogout} />
+        </>
+      )}
+    </header>
+  )
+}
+
+/** Dans l'en-tête sur ordinateur, en bas de page sur téléphone. */
+export function SiteLinks({ className, onLogout }) {
+  return (
+    <div className={className}>
+      <a href="/">Voir le site</a>
+      <button type="button" onClick={onLogout}>Se déconnecter</button>
+    </div>
   )
 }

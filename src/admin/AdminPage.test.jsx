@@ -1,132 +1,154 @@
-import { describe, it, expect, afterEach, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import AdminPage from './AdminPage'
-import { ThemeProvider } from '../theme/ThemeProvider'
+import { addDays } from '../sky/bulletin'
+import { todayISO } from './editor'
+import { setToken } from './auth'
 
-// Reveal's visibility guarantees (reduced-motion / no-IntersectionObserver)
-// are covered once in src/components/Reveal.test.jsx — not repeated per page.
-// A 404 from /api/forecast makes AdminProvider fall back to an empty forecast,
-// so AdminLayout mounts with a full, valid state and no real network.
+const day = {
+  cond: 'Couvert', type: 'cloud', am: 'cloud', pm: 'cloud', min: 1, max: 5,
+  pop: 0, wind: 10, windDir: 'N', reliability: null,
+}
+const bulletin = (p) => ({
+  city: 'Mulhouse', region: 'Haut-Rhin', lastUpdate: '07:42', startDate: todayISO(), advice: 'Couvrez-vous.',
+  vigilances: [], days: Array.from({ length: 7 }, () => day), ...p,
+})
+
+const reply = (status, body) => ({ status, ok: status < 400, json: async () => body })
+let get, put
+
+function setWide(wide) {
+  vi.stubGlobal('matchMedia', (query) => ({
+    matches: wide, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+  }))
+}
+
 function renderPage() {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn().mockResolvedValue({ status: 404, ok: false, json: async () => null }),
-  )
   return render(
-    <ThemeProvider>
-      <MemoryRouter initialEntries={['/admin']}>
-        <AdminPage />
-      </MemoryRouter>
-    </ThemeProvider>,
+    <MemoryRouter initialEntries={['/admin']}>
+      <Routes>
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/admin/login" element={<p>Connexion</p>} />
+      </Routes>
+    </MemoryRouter>,
   )
 }
 
-describe('AdminPage editor section', () => {
+const publishButton = () => screen.getByRole('button', { name: 'Publier' })
+const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+
+describe('AdminPage', () => {
+  beforeEach(() => {
+    get = reply(200, bulletin())
+    put = reply(200, { lastUpdate: '08:15' })
+    setToken('jeton')
+    setWide(true)
+    vi.stubGlobal('scrollTo', vi.fn())
+    vi.stubGlobal('fetch', vi.fn(async (_url, init) => (init?.method === 'PUT' ? put : get)))
+  })
   afterEach(() => {
     vi.unstubAllGlobals()
+    localStorage.clear()
+    sessionStorage.clear()
   })
 
-  it('renders the editor section with the reveal class and the active editor inside it', async () => {
-    const { container } = renderPage()
-
-    // Once state loads, AdminLayout renders; the day editor is the default panel.
-    const heading = await screen.findByText('Édition')
-    const section = container.querySelector('section.adm-editor-section')
-    expect(section).not.toBeNull()
-    // Routed through Reveal, so it also carries the reveal class alongside its own.
-    expect(section).toHaveClass('reveal')
-    // The active editor renders inside that same section.
-    expect(section).toContainElement(heading)
-  })
-
-  it('swaps editor content on selection change while the section stays mounted (no re-reveal) on desktop', async () => {
-    // Default test matchMedia reports no match, i.e. a desktop viewport.
-    const { container } = renderPage()
-
-    await screen.findByText('Édition')
-    const section = container.querySelector('section.adm-editor-section')
-
-    // Switch to the Note de Nicolas panel via the sidebar.
-    fireEvent.click(screen.getByRole('button', { name: /Note de Nicolas/ }))
-    await waitFor(() =>
-      expect(screen.getByRole('heading', { name: 'Note de Nicolas' })).toBeInTheDocument(),
-    )
-
-    // Same section element stayed mounted — content swapped in place.
-    const sectionAfter = container.querySelector('section.adm-editor-section')
-    expect(sectionAfter).toBe(section)
-    expect(sectionAfter).toContainElement(screen.getByRole('heading', { name: 'Note de Nicolas' }))
-  })
-
-  it('remounts the editor section on mobile so it re-reveals each time it opens', async () => {
-    // Simulate a mobile viewport (<=720px): opening a day swaps the list out for
-    // the editor, so the editor should replay its entrance animation on open.
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({ status: 404, ok: false, json: async () => null }),
-    )
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query) => ({
-        matches: query === '(max-width: 720px)',
-        media: query,
-        onchange: null,
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
-    )
-
-    const { container } = render(
-      <ThemeProvider>
-        <MemoryRouter initialEntries={['/admin']}>
-          <AdminPage />
-        </MemoryRouter>
-      </ThemeProvider>,
-    )
-
-    await screen.findByText('Édition')
-    const section = container.querySelector('section.adm-editor-section')
-
-    fireEvent.click(screen.getByRole('button', { name: /Note de Nicolas/ }))
-    await waitFor(() =>
-      expect(screen.getByRole('heading', { name: 'Note de Nicolas' })).toBeInTheDocument(),
-    )
-
-    // A different section element — it remounted, replaying the reveal.
-    const sectionAfter = container.querySelector('section.adm-editor-section')
-    expect(sectionAfter).not.toBe(section)
-    expect(sectionAfter).toHaveClass('reveal')
-  })
-
-  it('renders a theme toggle button in the admin header', async () => {
-    const { container } = renderPage()
-
-    // Wait for the header (and its actions cluster) to mount.
-    await screen.findByText('Éditeur de prévisions')
-    const toggle = screen.getByRole('button', { name: /Thème/ })
-    expect(toggle).toBeInTheDocument()
-    // It sits in the admin header, alongside the logout action.
-    const header = container.querySelector('header')
-    expect(header).not.toBeNull()
-    expect(header).toContainElement(toggle)
-  })
-
-  it('places the theme toggle last in the header actions cluster (rightmost, matching the public header)', async () => {
+  it('shows the whole week at once and publishes a change', async () => {
     renderPage()
+    expect(await screen.findByText("Publié aujourd'hui à 07:42")).toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(8)
+    expect(publishButton()).toBeDisabled()
 
-    await screen.findByText('Éditeur de prévisions')
-    const toggle = screen.getByRole('button', { name: /Thème/ })
-    const logout = screen.getByRole('button', { name: 'Se déconnecter' })
+    type("Aujourd'hui, maximum", '9')
+    expect(screen.getByText('Changements non publiés')).toBeInTheDocument()
+    fireEvent.click(publishButton())
 
-    // For visual consistency with the public site header, the toggle is the
-    // final control in the actions group — after the logout button.
-    const cluster = toggle.parentElement
-    expect(cluster).toContainElement(logout)
-    const buttons = Array.from(cluster.querySelectorAll('button'))
-    expect(buttons[buttons.length - 1]).toBe(toggle)
+    expect(await screen.findByText("Publié aujourd'hui à 08:15")).toBeInTheDocument()
+    const [, init] = fetch.mock.calls.find(([, i]) => i?.method === 'PUT')
+    expect(JSON.parse(init.body).days[0]).toMatchObject({ max: 9, cond: 'Couvert' })
+  })
+
+  it('names the mistake and blocks publishing', async () => {
+    renderPage()
+    await screen.findByRole('table')
+    type('Demain, minimum', '12')
+    expect(screen.getByText('Demain : le minimum dépasse le maximum.')).toBeInTheDocument()
+    expect(publishButton()).toBeDisabled()
+  })
+
+  it('never opens an empty bulletin when loading failed, and retries', async () => {
+    get = reply(500)
+    renderPage()
+    expect(await screen.findByText('Bulletin impossible à charger')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Publier' })).toBeNull()
+    get = reply(200, bulletin())
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect(await screen.findByRole('table')).toBeInTheDocument()
+  })
+
+  it('opens an empty week for the very first bulletin', async () => {
+    get = reply(404)
+    renderPage()
+    expect(await screen.findByText("Remplissez d'abord aujourd'hui")).toBeInTheDocument()
+  })
+
+  it("lets yesterday's note be erased, then restored", async () => {
+    get = reply(200, bulletin({ startDate: addDays(todayISO(), -1) }))
+    renderPage()
+    expect(await screen.findByText("Note d'hier")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Effacer' }))
+    expect(screen.getByRole('textbox', { name: /note/i })).toHaveValue('')
+    fireEvent.click(screen.getByRole('button', { name: /Annuler|Remettre|Rétablir/ }))
+    expect(screen.getByDisplayValue('Couvrez-vous.')).toBeInTheDocument()
+  })
+
+  it('keeps the changes when publishing fails', async () => {
+    put = reply(500)
+    renderPage()
+    await screen.findByRole('table')
+    type("Aujourd'hui, maximum", '9')
+    fireEvent.click(publishButton())
+    expect(await screen.findByRole('alert')).toHaveTextContent("Le bulletin n'a pas pu être publié.")
+    put = reply(200, { lastUpdate: '08:15' })
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect(await screen.findByText("Publié aujourd'hui à 08:15")).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('brings the changes back after the session expired', async () => {
+    put = reply(401)
+    const { unmount } = renderPage()
+    await screen.findByRole('table')
+    type("Aujourd'hui, maximum", '9')
+    fireEvent.click(publishButton())
+    fireEvent.click(await screen.findByRole('button', { name: 'Se reconnecter' }))
+    expect(screen.getByText('Connexion')).toBeInTheDocument()
+
+    unmount()
+    renderPage()
+    expect(await screen.findByLabelText("Aujourd'hui, maximum")).toHaveValue('9')
+    expect(screen.getByText('Changements non publiés')).toBeInTheDocument()
+  })
+
+  it('chooses the weather in a popover that Escape closes', async () => {
+    renderPage()
+    await screen.findByRole('table')
+    const cell = screen.getAllByRole('button', { name: /Aujourd'hui, matin/i })[0]
+    fireEvent.click(cell)
+    fireEvent.click(screen.getByRole('button', { name: 'Neige' }))
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Neige' })).toBeNull())
+    expect(screen.getByDisplayValue('Neige')).toBeInTheDocument()
+    fireEvent.click(cell)
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Neige' }), { key: 'Escape' })
+    expect(screen.queryByRole('button', { name: 'Neige' })).toBeNull()
+  })
+
+  it('edits one day at a time on a phone', async () => {
+    setWide(false)
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: /^Demain/ }))
+    expect(screen.getByRole('heading', { name: 'Demain' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Retour à la semaine' }))
+    expect(screen.getByRole('button', { name: /^Demain/ })).toBeInTheDocument()
   })
 })
