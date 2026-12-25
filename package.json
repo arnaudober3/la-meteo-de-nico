@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "preview": "vite preview",
     "preview:pages": "npm run build && wrangler pages dev ./dist",
-    "db:migrate:local": "wrangler d1 migrations apply nicolas-weather --local"
+    "db:migrate:local": "wrangler d1 migrations apply nicolas-weather --local",
+    "db:query": "node scripts/db-query.mjs nicolas-weather"
   },
   "dependencies": {
     "react": "^19.0.0",
