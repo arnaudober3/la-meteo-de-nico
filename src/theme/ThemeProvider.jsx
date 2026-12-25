@@ -103,8 +103,8 @@ export function ThemeProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ mode, resolved, systemDark, setMode, cycle }),
-    [mode, resolved, systemDark, setMode, cycle],
+    () => ({ mode, resolved, setMode, cycle }),
+    [mode, resolved, setMode, cycle],
   )
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>

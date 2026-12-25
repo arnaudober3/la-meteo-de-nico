@@ -68,11 +68,11 @@ describe('public page', () => {
     expect(isDark(container)).toBe(true)
   })
 
-  it('is dark all day on a dark device', async () => {
+  it('stays light during the day on a dark device', async () => {
     stubMatchMedia(true)
     const { container } = renderAt(MORNING, FORECAST)
     await screen.findByRole('heading', { level: 2, name: 'Averses' })
-    expect(isDark(container)).toBe(true)
+    expect(isDark(container)).toBe(false)
   })
 
   it.each([['dark', MORNING, false], ['light', EVENING, true]])(
