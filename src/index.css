@@ -17,39 +17,6 @@
   --c-hairline:   rgba(31, 26, 19, 0.14);
   --c-warm:       #c34a2a;
   --c-cool:       #4b6d9c;
-
-  /* Weather tints — light pastel backdrops behind dark ink. */
-  --c-tint-sun:      #fdf0c7;
-  --c-tint-partly:   #e7e2d6;
-  --c-tint-cloud:    #e8e4dc;
-  --c-tint-rain:     #d9e4f0;
-  --c-tint-downpour: #c5d8ee;
-  --c-tint-storm:    #bcc5d8;
-  --c-tint-drizzle:  #ddeef8;
-  --c-tint-snow:     #dce8f5;
-  --c-tint-sleet:    #d0dff0;
-  --c-tint-fog:      #e0dcd5;
-  --c-tint-hail:     #c8d8ec;
-
-  /* Hero card ambient glow (third sky stop) + inset top highlight. Kept as
-     tokens so the dark card doesn't show a bright cream blob / white edge. */
-  --c-hero-glow: rgba(235, 229, 214, 0.7);
-  --c-card-hi:   rgba(255, 255, 255, 0.8);
-
-  /* Vigilance banner palette (light). Mirrors the former hard-coded oklch
-     values from vigilance.js so the banner is pixel-identical in light mode. */
-  --c-vig-jaune-dot:   oklch(0.80 0.10 84);
-  --c-vig-jaune-ink:   oklch(0.47 0.075 72);
-  --c-vig-jaune-wash:  oklch(0.935 0.045 88);
-  --c-vig-jaune-edge:  oklch(0.83 0.085 84);
-  --c-vig-orange-dot:  oklch(0.69 0.125 52);
-  --c-vig-orange-ink:  oklch(0.45 0.105 46);
-  --c-vig-orange-wash: oklch(0.915 0.06 62);
-  --c-vig-orange-edge: oklch(0.74 0.11 52);
-  --c-vig-rouge-dot:   oklch(0.56 0.145 30);
-  --c-vig-rouge-ink:   oklch(0.43 0.13 30);
-  --c-vig-rouge-wash:  oklch(0.895 0.065 38);
-  --c-vig-rouge-edge:  oklch(0.63 0.14 30);
 }
 
 :root[data-theme="dark"] {
@@ -63,42 +30,6 @@
   --c-hairline:   rgba(236, 229, 214, 0.16);
   --c-warm:       #e0693f;
   --c-cool:       #89a6cd;
-
-  /* Weather tints — desaturated/darkened, each keeping its hue and
-     readable behind the light ink. */
-  --c-tint-sun:      #2e2713;
-  --c-tint-partly:   #231f16;
-  --c-tint-cloud:    #22201a;
-  --c-tint-rain:     #17202e;
-  --c-tint-downpour: #141d2c;
-  --c-tint-storm:    #1a1f28;
-  --c-tint-drizzle:  #16212c;
-  --c-tint-snow:     #182430;
-  --c-tint-sleet:    #151f2c;
-  --c-tint-fog:      #211e18;
-  --c-tint-hail:     #16202c;
-
-  /* Dark card glow: a faint warm lift matching the card, not the light cream
-     blob. Inset highlight nearly disappears (no bright top edge on dark). */
-  --c-hero-glow: rgba(72, 62, 40, 0.45);
-  --c-card-hi:   rgba(236, 229, 214, 0.05);
-
-  /* Vigilance banner palette (dark): washes form a distinct lightness ladder
-     (jaune brightest → rouge deepest) with boosted chroma so the three chips
-     read as clearly different severity bands, not near-grey boxes. Hue stays
-     within its light-mode family; ink lifts to light for legible labels. */
-  --c-vig-jaune-dot:   oklch(0.80 0.11 84);
-  --c-vig-jaune-ink:   oklch(0.86 0.09 88);
-  --c-vig-jaune-wash:  oklch(0.36 0.075 88);
-  --c-vig-jaune-edge:  oklch(0.50 0.08 84);
-  --c-vig-orange-dot:  oklch(0.72 0.13 52);
-  --c-vig-orange-ink:  oklch(0.82 0.11 60);
-  --c-vig-orange-wash: oklch(0.32 0.09 58);
-  --c-vig-orange-edge: oklch(0.52 0.11 52);
-  --c-vig-rouge-dot:   oklch(0.64 0.15 30);
-  --c-vig-rouge-ink:   oklch(0.80 0.12 32);
-  --c-vig-rouge-wash:  oklch(0.28 0.09 34);
-  --c-vig-rouge-edge:  oklch(0.55 0.13 30);
 }
 
 *, *::before, *::after {
@@ -124,67 +55,6 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* ── Motion primitives (Option A) ────────────────────────────────
-   Presentational only. Reveal elements start hidden (opacity:0) and
-   fade+rise into place; number gauges draw with scaleX; thermo dots
-   pop in; the hero ambient gradient drifts. Every animated element is
-   forced to its final visible state under reduced-motion and print
-   (below) so the page is never blank when motion is off. */
-.reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity 0.8s cubic-bezier(0.2, 0.75, 0.25, 1),
-    transform 0.8s cubic-bezier(0.2, 0.75, 0.25, 1);
-}
-.reveal.in {
-  opacity: 1;
-  transform: none;
-}
-.reveal.d1 { transition-delay: 0.08s; }
-.reveal.d2 { transition-delay: 0.16s; }
-.reveal.d3 { transition-delay: 0.24s; }
-.reveal.d4 { transition-delay: 0.32s; }
-
-.bar-fill {
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 1s cubic-bezier(0.19, 0.9, 0.22, 1);
-}
-.reveal.in .bar-fill {
-  transform: scaleX(1);
-}
-
-.dot {
-  opacity: 0;
-  transform: scale(0);
-  transition:
-    opacity 0.4s ease 0.55s,
-    transform 0.5s cubic-bezier(0.2, 0.9, 0.2, 1.4) 0.55s;
-}
-.reveal.in .dot {
-  opacity: 1;
-  transform: scale(1);
-}
-
-@keyframes drift {
-  0%   { transform: translate3d(0, 0, 0); }
-  50%  { transform: translate3d(3.5%, -3%, 0); }
-  100% { transform: translate3d(0, 0, 0); }
-}
-/* Ambient drift for the hero gradient. Only supplies motion — the
-   gradient's own colors/geometry stay inline so no visual changes. */
-.sky {
-  animation: drift 30s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-  .bar-fill { transform: scaleX(1) !important; transition: none !important; }
-  .dot { opacity: 1 !important; transform: none !important; transition: none !important; }
-  .sky { animation: none !important; }
-}
-
 @page {
   size: A4 portrait;
   margin: 0.5cm;
@@ -192,10 +62,10 @@ body {
 
 @media print {
   /* Print always uses the light palette regardless of the active theme.
-     Component surfaces read var(--c-card)/var(--c-tint-*) inline, and
+     Component surfaces read var(--c-card) inline, and
      :root[data-theme="dark"] still applies under print, so redeclare
      every --c-* token to its light :root value here — otherwise a
-     dark-mode page prints dark card/tint boxes on light paper. */
+     dark-mode page prints dark card boxes on light paper. */
   :root, :root[data-theme="dark"] {
     --c-paper:      #f4efe4;
     --c-paper-deep: #ebe5d6;
@@ -207,34 +77,6 @@ body {
     --c-hairline:   rgba(31, 26, 19, 0.14);
     --c-warm:       #c34a2a;
     --c-cool:       #4b6d9c;
-
-    --c-tint-sun:      #fdf0c7;
-    --c-tint-partly:   #e7e2d6;
-    --c-tint-cloud:    #e8e4dc;
-    --c-tint-rain:     #d9e4f0;
-    --c-tint-downpour: #c5d8ee;
-    --c-tint-storm:    #bcc5d8;
-    --c-tint-drizzle:  #ddeef8;
-    --c-tint-snow:     #dce8f5;
-    --c-tint-sleet:    #d0dff0;
-    --c-tint-fog:      #e0dcd5;
-    --c-tint-hail:     #c8d8ec;
-
-    --c-hero-glow: rgba(235, 229, 214, 0.7);
-    --c-card-hi:   rgba(255, 255, 255, 0.8);
-
-    --c-vig-jaune-dot:   oklch(0.80 0.10 84);
-    --c-vig-jaune-ink:   oklch(0.47 0.075 72);
-    --c-vig-jaune-wash:  oklch(0.935 0.045 88);
-    --c-vig-jaune-edge:  oklch(0.83 0.085 84);
-    --c-vig-orange-dot:  oklch(0.69 0.125 52);
-    --c-vig-orange-ink:  oklch(0.45 0.105 46);
-    --c-vig-orange-wash: oklch(0.915 0.06 62);
-    --c-vig-orange-edge: oklch(0.74 0.11 52);
-    --c-vig-rouge-dot:   oklch(0.56 0.145 30);
-    --c-vig-rouge-ink:   oklch(0.43 0.13 30);
-    --c-vig-rouge-wash:  oklch(0.895 0.065 38);
-    --c-vig-rouge-edge:  oklch(0.63 0.14 30);
   }
   /* Belt-and-braces: keep the page frame light even if the vars above
      are ever overridden. */
@@ -249,112 +91,5 @@ body {
   * {
     transition: none !important;
     animation: none !important;
-  }
-  /* Reveal elements start at opacity:0 — force final visible state or
-     printed output is blank. */
-  .reveal { opacity: 1 !important; transform: none !important; }
-  .bar-fill { transform: scaleX(1) !important; }
-  .dot { opacity: 1 !important; transform: none !important; }
-}
-
-.smn-range-rel-mobile {
-  display: none;
-}
-
-@media (max-width: 720px) {
-  .smn-main {
-    padding: 20px 16px 56px !important;
-  }
-
-  .smn-header {
-    flex-direction: column !important;
-    align-items: flex-start !important;
-  }
-  .smn-header-title {
-    font-size: 28px !important;
-    white-space: normal !important;
-  }
-  .smn-header-meta {
-    text-align: left !important;
-  }
-
-  .smn-hero {
-    padding: 22px 20px !important;
-  }
-  .smn-hero-vigilance {
-    display: flex !important; /* full-width banner instead of hugging content */
-  }
-  .smn-hero-eyebrow {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .smn-hero-eyebrow-sep {
-    display: none !important;
-  }
-  .smn-hero-headline {
-    font-size: 44px !important;
-  }
-  .smn-hero-max {
-    font-size: 44px !important;
-  }
-  .smn-hero-min {
-    font-size: 22px !important;
-  }
-  .smn-hero-icon {
-    width: 64px !important;
-    height: 64px !important;
-  }
-  .smn-hero-icon > span {
-    font-size: 48px !important;
-  }
-  .smn-hero-icon > svg {
-    width: 56px !important;
-    height: 56px !important;
-  }
-
-  .smn-hero-split {
-    grid-template-columns: 1fr !important;
-    gap: 14px;
-  }
-  .smn-hero-split-divider {
-    display: none !important;
-  }
-  .smn-hero-split-cell {
-    padding: 0 !important;
-  }
-
-  .smn-range-row,
-  .smn-range-head {
-    grid-template-columns: 84px 28px 1fr 76px !important;
-    padding: 12px 16px !important;
-    gap: 8px;
-  }
-  .smn-range-condition {
-    display: none !important;
-  }
-  .smn-range-rel-mobile {
-    display: block !important;
-  }
-  .smn-hero-stats {
-    flex-direction: column !important;
-    gap: 10px !important;
-  }
-  .smn-range-head > span:last-child {
-    white-space: nowrap;
-  }
-}
-
-@media (max-width: 420px) {
-  .smn-hero-headline {
-    font-size: 36px !important;
-  }
-  .smn-hero-max {
-    font-size: 36px !important;
-  }
-  .smn-range-row,
-  .smn-range-head {
-    grid-template-columns: 68px 24px 1fr 72px !important;
-    padding: 10px 12px !important;
   }
 }

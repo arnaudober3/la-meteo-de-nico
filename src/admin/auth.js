@@ -31,3 +31,10 @@ export async function checkAuth() {
     return false
   }
 }
+
+/** Le serveur a refusé le jeton : il faut se reconnecter. */
+export class SessionExpiredError extends Error {
+  constructor() {
+    super('Session expirée')
+  }
+}

@@ -1,61 +1,47 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import NotFoundPage from './NotFoundPage'
-import { ThemeProvider } from './theme/ThemeProvider'
 
-// Reveal reads matchMedia; force prefers-reduced-motion so it renders
-// synchronously without an IntersectionObserver (see App.test.jsx).
-function stubMatchMedia(reduced) {
-  window.matchMedia = vi.fn().mockImplementation((query) => ({
-    matches: reduced && query === '(prefers-reduced-motion: reduce)',
-    media: query,
-    onchange: null,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }))
-}
-
-// NotFoundPage uses useNavigate (router) and ThemeToggle (theme context).
-function renderPage() {
+function renderAt(date) {
+  vi.setSystemTime(new Date(date))
   return render(
-    <ThemeProvider>
-      <MemoryRouter initialEntries={['/does-not-exist']}>
-        <NotFoundPage />
-      </MemoryRouter>
-    </ThemeProvider>,
+    <MemoryRouter initialEntries={['/does-not-exist']}>
+      <Routes>
+        <Route path="/" element={<p>Accueil</p>} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </MemoryRouter>,
   )
 }
 
+const MORNING = '2026-12-23T09:00:00+01:00'
+const EVENING = '2026-12-23T20:00:00+01:00'
+
 describe('NotFoundPage', () => {
   beforeEach(() => {
-    window.localStorage.clear()
-    stubMatchMedia(true)
+    vi.useFakeTimers({ toFake: ['Date'] })
+    // Pas de canvas 2D dans jsdom : le ciel animé ne se monte pas.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     vi.restoreAllMocks()
   })
 
-  it('renders a theme toggle button in its header', () => {
-    renderPage()
-    const toggle = screen.getByRole('button', { name: /Thème/ })
-    expect(toggle).toBeInTheDocument()
-    // The toggle lives in the page header, opposite the title.
-    expect(toggle.closest('header')).not.toBeNull()
+  it('says the page does not exist and leads back to the forecast', () => {
+    renderAt(MORNING)
+    expect(screen.getByRole('heading', { level: 2, name: 'Page introuvable' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: 'Voir la météo' }))
+    expect(screen.getByText('Accueil')).toBeInTheDocument()
   })
 
-  it('still renders the 404 heading and the back button', () => {
-    renderPage()
-    expect(screen.getByText('Erreur · 404')).toBeInTheDocument()
-    // "Page introuvable" is split across a text node and an italic span.
-    expect(screen.getByRole('heading', { name: /Page\s+introuvable/ }))
-      .toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Retour aux prévisions' }),
-    ).toBeInTheDocument()
-  })
+  it.each([['light during the day', MORNING, false], ['dark in the evening', EVENING, true]])(
+    'is %s',
+    (_, date, dark) => {
+      const { container } = renderAt(date)
+      expect(container.querySelector('.sky-page').hasAttribute('data-dark')).toBe(dark)
+    },
+  )
 })

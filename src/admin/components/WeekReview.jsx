@@ -1,289 +1,160 @@
 import { useEffect, useState } from 'react'
-import { tempColor } from '../../theme'
-import WeatherIcon from '../WeatherIcon'
+import WeatherIcon from '../../components/WeatherIcon'
+import { degrees } from '../../sky/bulletin'
+import { SessionExpiredError } from '../auth'
 import { fetchWeek } from '../fetchWeek'
-import { FR_MONTHS, T, TYPE_LABEL } from '../theme'
+import { useAdmin } from '../useAdmin'
+import { useWide } from '../useWide'
 import {
-  dayGap, formatGap, highlightSentence, isTypeMatch, periodLabel, readersSentence,
-  summarize, tempScale, weekdayLabel,
+  dayGap, dayLabel, formatGap, highlightSentence, isTypeMatch, periodLabel, readersSentence,
+  summarize, tempScale, typeLabel,
 } from '../weekReview'
+import { Skeleton, SkeletonRows } from './AdminStates'
+import { NextGlyph } from './Glyphs'
 
-const META_STYLE = {
-  fontFamily: T.mono,
-  fontSize: 11,
-  letterSpacing: '.06em',
-  color: T.inkSoft,
-}
+const BIG_GAP = 2 // degrés
 
-const FORECAST_BAR = {
-  height: 8,
-  boxSizing: 'border-box',
-  borderRadius: 999,
-  border: `1.5px solid ${T.inkSoft}`,
-}
-
-const observedBar = (min, max) => ({
-  height: 10,
-  borderRadius: 999,
-  background: `linear-gradient(to right, ${tempColor(min)}, ${tempColor(max)})`,
-})
-
-function LegendItem({ swatch, children }) {
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-      <span aria-hidden="true" style={{ width: 24, ...swatch }} />
-      {children}
-    </span>
-  )
-}
-
-function TypeIcon({ prefix, type }) {
-  const label = `${prefix} : ${TYPE_LABEL[type]}`
-  return (
-    <span role="img" aria-label={label} title={label} style={{ display: 'inline-flex' }}>
-      <WeatherIcon type={type} size={26} />
-    </span>
-  )
-}
-
-function DayRow({ day, scale }) {
+function DayRow({ day, scale, wide }) {
   const { iso, forecast, observed } = day
-  const match = isTypeMatch(day)
+  const gap = dayGap(day)
   const span = ({ min, max }) => ({
-    position: 'absolute',
     left: `${scale.percent(min)}%`,
     width: `${scale.percent(max) - scale.percent(min)}%`,
   })
-
   return (
-    <div className="adm-week-row" style={{ borderTop: `1px solid ${T.line}` }}>
-      <div>
-        <div style={{ fontFamily: T.serif, fontStyle: 'italic', fontSize: 22, lineHeight: 1 }}>
-          {weekdayLabel(iso)}
-        </div>
-        <div style={{ ...META_STYLE, marginTop: 4 }}>
-          {iso.slice(8)} {FR_MONTHS[Number(iso.slice(5, 7)) - 1]}
-        </div>
-      </div>
-
-      <div className="adm-week-type">
-        <TypeIcon prefix="Prévu" type={forecast.type} />
-        {!match && (
+    <li>
+      <strong>{dayLabel(iso, wide ? 'long' : 'short')}</strong>
+      <span className="adm-review-icons" role="img" aria-label={typeLabel(day)}>
+        <WeatherIcon type={forecast.type} label="" />
+        {!isTypeMatch(day) && (
           <>
-            <span
-              aria-hidden="true"
-              style={{ fontFamily: T.mono, fontSize: 11, color: T.inkSoft }}
-            >
-              →
-            </span>
-            <TypeIcon prefix="Observé" type={observed.type} />
+            <NextGlyph size={14} width={3} />
+            <WeatherIcon type={observed.type} label="" />
           </>
         )}
-        <span className="adm-week-type-label" style={{ fontSize: 13, color: T.inkSoft }}>
-          {match ? 'comme prévu' : TYPE_LABEL[observed.type]}
-        </span>
-      </div>
-
-      <div
+      </span>
+      {wide && <span aria-hidden="true">{typeLabel(day)}</span>}
+      <span
+        className="adm-review-bars"
         role="img"
-        aria-label={`Prévu de ${forecast.min} à ${forecast.max} degrés, observé de ${observed.min} à ${observed.max} degrés`}
-        style={{ position: 'relative', height: 26 }}
+        aria-label={`Prévu de ${degrees(forecast.min)} à ${degrees(forecast.max)}, observé de ${degrees(observed.min)} à ${degrees(observed.max)}`}
       >
-        {scale.ticks.map((v) => (
-          <span
-            key={v}
-            style={{
-              position: 'absolute',
-              top: 0,
-              bottom: 0,
-              left: `${scale.percent(v)}%`,
-              width: 1,
-              background: T.line,
-            }}
-          />
-        ))}
-        <div
-          title={`Prévu : ${forecast.min}° / ${forecast.max}°`}
-          style={{ ...FORECAST_BAR, ...span(forecast), top: 3 }}
-        />
-        <div
-          title={`Observé : ${observed.min}° / ${observed.max}°`}
-          style={{ ...observedBar(observed.min, observed.max), ...span(observed), top: 14 }}
-        />
-      </div>
-
-      <div
-        style={{
-          textAlign: 'right',
-          fontFamily: T.serif,
-          fontStyle: 'italic',
-          fontSize: 19,
-          lineHeight: 1,
-        }}
-      >
-        {formatGap(dayGap(day))}
-      </div>
-    </div>
+        {scale.ticks.map((v) => <u key={v} style={{ left: `${scale.percent(v)}%` }} />)}
+        <i className="is-forecast" style={span(forecast)} />
+        <i className="is-observed" style={span(observed)} />
+      </span>
+      <span className={`adm-review-gap${gap >= BIG_GAP ? ' is-big' : ''}`}>{formatGap(gap)}</span>
+    </li>
   )
 }
 
-function Fact({ title, children }) {
+function Comparison({ days, compared }) {
+  const wide = useWide()
+  const { averageGap, matches, total } = summarize(compared)
+  const scale = tempScale(compared)
   return (
-    <div className="adm-week-fact">
-      <div
-        style={{
-          fontFamily: T.mono,
-          fontSize: 10,
-          letterSpacing: '.14em',
-          textTransform: 'uppercase',
-          color: T.inkSoft,
-        }}
-      >
-        {title}
+    <>
+      <h1>
+        Vous étiez à {formatGap(averageGap)} près, avec le bon temps {matches} jour{matches > 1 ? 's' : ''} sur {total}
+      </h1>
+      <p className="adm-muted">
+        Votre prévision de la veille, comparée au temps observé à Mulhouse {periodLabel(days)}.
+      </p>
+      <div className="adm-review-legend">
+        <span><i className="is-forecast" />prévu</span>
+        <span><i className="is-observed" />observé</span>
       </div>
-      <div
-        style={{
-          marginTop: 6,
-          fontFamily: T.serif,
-          fontSize: 19,
-          lineHeight: 1.35,
-          letterSpacing: '-.005em',
-        }}
-      >
-        {children}
+      <ol>
+        <li className="adm-review-scale" aria-hidden="true">
+          <span className="adm-review-bars">
+            {scale.ticks.map((v) => <b key={v} style={{ left: `${scale.percent(v)}%` }}>{degrees(v)}</b>)}
+          </span>
+          <span className="adm-review-gap">Écart</span>
+        </li>
+        {compared.map((day) => <DayRow key={day.iso} day={day} scale={scale} wide={wide} />)}
+      </ol>
+      <div className="adm-review-facts">
+        <p><strong>Plus gros écart</strong>{highlightSentence(compared)}</p>
+        <Readers days={days} />
       </div>
-    </div>
+      <p className="adm-muted">
+        Temps observé : <a href="https://open-meteo.com/">Open-Meteo</a>
+      </p>
+    </>
+  )
+}
+
+const Readers = ({ days }) => <p><strong>Lecteurs</strong>{readersSentence(days)}</p>
+
+function Unavailable({ text, onRetry, children }) {
+  return (
+    <>
+      <h1>Bilan indisponible</h1>
+      <p>{text}</p>
+      <button type="button" className="adm-btn is-primary" onClick={onRetry}>Réessayer</button>
+      {children}
+    </>
   )
 }
 
 export default function WeekReview() {
+  const { expireSession } = useAdmin()
+  const wide = useWide()
   const [week, setWeek] = useState(null)
   const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let cancelled = false
     fetchWeek()
       .then((data) => { if (!cancelled) setWeek(data) })
-      .catch(() => { if (!cancelled) setFailed(true) })
+      .catch((err) => {
+        if (cancelled) return
+        setFailed(true)
+        if (err instanceof SessionExpiredError) expireSession()
+      })
     return () => { cancelled = true }
-  }, [])
+  }, [attempt, expireSession])
 
-  const days = week?.days
-  // Un jour sans prévision archivée ou sans observation ne se compare pas.
-  const compared = days?.filter((d) => d.forecast && d.observed) ?? []
+  const retry = () => {
+    setWeek(null)
+    setFailed(false)
+    setAttempt((n) => n + 1)
+  }
 
-  return (
-    <div style={{ maxWidth: 720 }}>
-      <h2
-        style={{
-          margin: 0,
-          fontFamily: T.serif,
-          fontSize: 28,
-          fontWeight: 500,
-          letterSpacing: '-0.01em',
-        }}
-      >
-        Les 7 derniers jours
-      </h2>
-      <p style={{ margin: '8px 0 0', color: T.inkSoft, fontSize: 14 }}>
-        Vos prévisions de la veille, comparées au temps qu&apos;il a fait.
-        {days && ` ${periodLabel(days)}.`}
-      </p>
-
-      {failed ? (
-        <Message>Impossible de charger le bilan.</Message>
-      ) : !days ? (
-        <Message>Chargement…</Message>
-      ) : week.observationsFailed ? (
-        <Message>Observations indisponibles, réessayez plus tard.</Message>
-      ) : compared.length === 0 ? (
-        <Message>Pas encore de bilan : aucune prévision archivée pour ces 7 jours.</Message>
-      ) : (
-        <Comparison days={compared} />
-      )}
-
-      {days && (
-        <div className="adm-week-facts">
-          {compared.length > 0 && <Fact title="À retenir">{highlightSentence(compared)}</Fact>}
-          <Fact title="Lecteurs">{readersSentence(days)}</Fact>
-        </div>
-      )}
-
-      {compared.length > 0 && (
-        <div style={{ ...META_STYLE, marginTop: 4 }}>
-          Observations :{' '}
-          <a href="https://open-meteo.com/" style={{ color: 'inherit' }}>Open-Meteo</a>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function Message({ children }) {
-  return (
-    <p style={{ margin: '28px 0 12px', fontFamily: T.serif, fontSize: 22, color: T.inkSoft }}>
-      {children}
-    </p>
-  )
-}
-
-function Comparison({ days }) {
-  const { averageGap, matches, total } = summarize(days)
-  const scale = tempScale(days)
-
-  return (
-    <>
-      <p className="adm-week-summary" style={{ fontFamily: T.serif }}>
-        Vous étiez à <em>{formatGap(averageGap)}</em> près en moyenne, avec le bon temps{' '}
-        <em style={{ whiteSpace: 'nowrap' }}>
-          {matches} jour{matches > 1 ? 's' : ''} sur {total}
-        </em>.
-      </p>
-
-      <div
-        style={{
-          ...META_STYLE,
-          margin: '24px 0 12px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '6px 18px',
-        }}
-      >
-        <LegendItem swatch={FORECAST_BAR}>prévu la veille</LegendItem>
-        <LegendItem swatch={observedBar(-5, 10)}>observé</LegendItem>
-      </div>
-
-      <div
-        style={{
-          background: T.card,
-          border: `1px solid ${T.line}`,
-          borderRadius: 18,
-          overflow: 'hidden',
-        }}
-      >
-        <div className="adm-week-row adm-week-head" style={META_STYLE}>
-          <span>Jour</span>
-          <span>Temps</span>
-          <span style={{ position: 'relative' }}>
-            {scale.ticks.map((v) => (
-              <span
-                key={v}
-                style={{
-                  position: 'absolute',
-                  left: `${scale.percent(v)}%`,
-                  transform: 'translateX(-50%)',
-                }}
-              >
-                {v}°
-              </span>
-            ))}
-          </span>
-          <span style={{ textAlign: 'right' }}>Écart</span>
-        </div>
-        {days.map((day) => (
-          <DayRow key={day.iso} day={day} scale={scale} />
-        ))}
-      </div>
-    </>
-  )
+  let content
+  if (failed) {
+    content = <Unavailable text="Le bilan n'a pas pu être chargé." onRetry={retry} />
+  } else if (!week) {
+    return (
+      <section className="adm-review" role="status" aria-label="Chargement du bilan">
+        <Skeleton width={wide ? 560 : '100%'} height={wide ? 76 : 64} />
+        <div style={{ height: 60 }} />
+        <SkeletonRows columns={[[74, 20, 10], [44, 32, 16], [wide ? 260 : 96, 20, 10], [34, 20, 10]]} />
+      </section>
+    )
+  } else {
+    // Un jour sans prévision archivée ou sans observation ne se compare pas.
+    const compared = week.days.filter((d) => d.forecast && d.observed)
+    if (compared.length > 0) {
+      content = <Comparison days={week.days} compared={compared} />
+    } else if (week.days.some((d) => d.forecast)) {
+      content = (
+        <Unavailable text="Le temps observé n'a pas pu être récupéré." onRetry={retry}>
+          <Readers days={week.days} />
+        </Unavailable>
+      )
+    } else {
+      content = (
+        <>
+          <h1>Pas encore de bilan</h1>
+          <p>
+            Il compare chaque prévision au temps de la journée. Le premier résultat arrive le
+            lendemain de votre première publication.
+          </p>
+        </>
+      )
+    }
+  }
+  return <section className="adm-review">{content}</section>
 }

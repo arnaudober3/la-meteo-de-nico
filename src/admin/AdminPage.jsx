@@ -1,147 +1,92 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import '../sky/sky.css'
 import './styles.css'
 import AdminProvider from './AdminProvider'
+import { clearToken } from './auth'
+import { pageTitle } from './editor'
 import { useAdmin } from './useAdmin'
-import { T, themeStyle } from './theme'
-import Reveal from '../components/Reveal'
-import AdminHeader from './components/AdminHeader'
-import ThemeToggle from '../theme/ThemeToggle'
-import SaveBar from './components/SaveBar'
-import DayPicker from './components/DayPicker'
+import { useWide } from './useWide'
+import AdminHeader, { SiteLinks } from './components/AdminHeader'
+import { ErrorScreen, LoadingScreen } from './components/AdminStates'
 import DayEditor from './components/DayEditor'
-import AdviceEditor from './components/AdviceEditor'
+import DayList from './components/DayList'
+import NoteEditor from './components/NoteEditor'
+import PublishAlert from './components/PublishAlert'
+import PublishBar from './components/PublishBar'
 import VigilanceEditor from './components/VigilanceEditor'
 import WeekReview from './components/WeekReview'
-import { clearToken } from './auth'
+import WeekTable from './components/WeekTable'
 
 function AdminLayout() {
-  const { state, save, dirty } = useAdmin()
-  const [selectedId, setSelectedId] = useState(state.days[0].id)
-  const [mobileView, setMobileView] = useState('list')
-  // Bumped on each mobile open to remount (and re-reveal) the editor section.
-  const [editorRevealKey, setEditorRevealKey] = useState(0)
+  const { state, keepDraft } = useAdmin()
+  const wide = useWide()
   const navigate = useNavigate()
+  const [view, setView] = useState('bulletin')
+  const [openDay, setOpenDay] = useState(null) // téléphone seulement
 
-  // On mobile (<=720px) the editor is a separate view that slides in over the
-  // day list, so it should replay its entrance animation each time it opens.
-  // On desktop both panels are always visible, so it reveals only once.
-  const isMobileViewport = () =>
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(max-width: 720px)').matches
-
-  function handleLogout() {
+  const logout = () => {
     clearToken()
     navigate('/', { replace: true })
   }
-
-  const day = selectedId.startsWith('__')
-    ? null
-    : state.days.find((d) => d.id === selectedId) ?? state.days[0]
-
-  const handleSelect = (id) => {
-    setSelectedId(id)
-    setMobileView('edit')
-    if (isMobileViewport()) setEditorRevealKey((k) => k + 1)
+  const reconnect = () => {
+    keepDraft()
+    navigate('/admin/login', { replace: true })
+  }
+  const showDay = (index) => {
+    setOpenDay(index)
+    window.scrollTo(0, 0)
   }
 
-  return (
-    <div
-      style={{
-        ...themeStyle,
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      <AdminHeader
-        title="Éditeur de prévisions"
-        subtitle={`${state.city}, ${state.region}`}
-      >
-        {mobileView !== 'list' && (
-          <button
-            type="button"
-            className="adm-btn ghost adm-mobile-back"
-            onClick={() => setMobileView('list')}
-            aria-label="Retour à la liste"
-          >
-            ←
-          </button>
-        )}
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <SaveBar onSave={save} dirty={dirty} lastUpdate={state.lastUpdate} />
-          <button
-            type="button"
-            className="adm-btn ghost"
-            onClick={handleLogout}
-            title="Se déconnecter"
-            style={{ color: T.accent }}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '1em', height: '1em', display: 'block' }}>
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
-          </button>
-          {/* Toggle last = rightmost, mirroring the public site header. */}
-          <ThemeToggle />
-        </div>
-      </AdminHeader>
+  const header = <AdminHeader view={view} onView={setView} onLogout={logout} />
+  const alert = <PublishAlert onReconnect={reconnect} />
 
-      <div
-        className={`adm-layout-grid adm-mobile-${mobileView}`}
-        style={{
-          flex: 1,
-          display: 'grid',
-          gridTemplateColumns: '280px 1fr',
-          minHeight: 0,
-        }}
-      >
-        <DayPicker selectedId={selectedId} onSelect={handleSelect} />
-        <Reveal
-          key={editorRevealKey}
-          as="section"
-          className="adm-editor-section"
-          style={{ overflow: 'auto', background: T.bg }}
-        >
-          {selectedId === '__vigilance' ? (
-            <VigilanceEditor />
-          ) : selectedId === '__advice' ? (
-            <AdviceEditor />
-          ) : selectedId === '__week' ? (
-            <WeekReview />
-          ) : (
-            <DayEditor day={day} />
-          )}
-        </Reveal>
+  if (view === 'bilan') {
+    return <div className="adm">{header}{alert}<main><WeekReview /></main></div>
+  }
+  if (wide) {
+    return (
+      <div className="adm">
+        {header}
+        {alert}
+        <main>
+          <div className="adm-title-bar">
+            <h1>{pageTitle(state)}</h1>
+            <PublishBar />
+          </div>
+          <VigilanceEditor />
+          <WeekTable />
+          <NoteEditor />
+        </main>
       </div>
+    )
+  }
+  return (
+    <div className="adm">
+      {openDay == null && header}
+      {alert}
+      <main>
+        {openDay == null ? (
+          <>
+            <h1>{pageTitle(state)}</h1>
+            <VigilanceEditor />
+            <DayList onOpen={showDay} />
+            <NoteEditor />
+            <SiteLinks className="adm-footer-links" onLogout={logout} />
+          </>
+        ) : (
+          <DayEditor key={openDay} index={openDay} onOpen={showDay} onBack={() => showDay(null)} />
+        )}
+      </main>
+      <div className="adm-publish-bar"><PublishBar /></div>
     </div>
   )
 }
 
 function AdminGate() {
-  const { state } = useAdmin()
-  if (!state) {
-    return (
-      <div
-        style={{
-          ...themeStyle,
-          minHeight: '100vh',
-          display: 'grid',
-          placeItems: 'center',
-          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
-          fontSize: 11,
-          letterSpacing: '.18em',
-          textTransform: 'uppercase',
-          color: T.inkFaint,
-        }}
-      >
-        Chargement…
-      </div>
-    )
-  }
-  return <AdminLayout />
+  const { state, failed, reload } = useAdmin()
+  if (failed) return <ErrorScreen onRetry={reload} />
+  return state ? <AdminLayout /> : <LoadingScreen />
 }
 
 export default function AdminPage() {

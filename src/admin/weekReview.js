@@ -1,3 +1,5 @@
+import { degrees, lower, upper } from '../sky/bulletin'
+import { TYPE_LABEL } from '../theme'
 import { LEVEL_META } from '../vigilance'
 
 // Calculs du bilan « Les 7 derniers jours » : prévisions de la veille comparées
@@ -26,7 +28,7 @@ export function summarize(days) {
   }
 }
 
-// Échelle commune à tous les jours, avec 1° de marge (comme RangeList).
+// Échelle commune à tous les jours, avec 1° de marge.
 export function tempScale(days) {
   const temps = days.flatMap(({ forecast: f, observed: o }) => [f.min, f.max, o.min, o.max])
   const min = Math.min(...temps) - 1
@@ -40,59 +42,37 @@ export function formatGap(gap) {
   return `${gap.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}°`
 }
 
-// « Lun. »
-export function weekdayLabel(iso) {
-  const label = format(iso, { weekday: 'short' })
-  return label.charAt(0).toUpperCase() + label.slice(1)
+const weekdayName = (iso) => format(iso, { weekday: 'long', day: 'numeric' })
+
+// « Lundi 14 », ou « Lun. 14 » sur téléphone.
+export const dayLabel = (iso, weekday = 'long') => upper(format(iso, { weekday, day: 'numeric' }))
+
+// « Averses », ou « Pluie continue au lieu d'averses » quand le temps a différé.
+export function typeLabel({ forecast, observed }) {
+  const seen = TYPE_LABEL[observed.type]
+  if (forecast.type === observed.type) return seen
+  const planned = lower(TYPE_LABEL[forecast.type])
+  return `${seen} au lieu ${/^[aeo]/.test(planned) ? "d'" : 'de '}${planned}`
 }
 
-// « Du 14 au 20 décembre », ou « Du 28 décembre au 3 janvier » à cheval sur deux mois.
+// « du 14 au 20 décembre », ou « du 28 décembre au 3 janvier » à cheval sur deux mois.
 export function periodLabel(days) {
   const first = days[0].iso
   const last = days[days.length - 1].iso
   const sameMonth = first.slice(0, 7) === last.slice(0, 7)
   const start = format(first, sameMonth ? { day: 'numeric' } : { day: 'numeric', month: 'long' })
-  return `Du ${start} au ${format(last, { day: 'numeric', month: 'long' })}`
+  return `du ${start} au ${format(last, { day: 'numeric', month: 'long' })}`
 }
 
-const weekdayName = (iso) => format(iso, { weekday: 'long' })
-
-// Sujet de la phrase « À retenir » selon le temps observé.
-const TYPE_SUBJECT = {
-  sun:      'Le soleil',
-  partly:   'Les éclaircies',
-  cloud:    'Le ciel couvert',
-  rain:     'Les averses',
-  downpour: 'La pluie continue',
-  drizzle:  'La bruine',
-  storm:    "L'orage",
-  snow:     'La neige',
-  sleet:    'La neige fondue',
-  fog:      'Le brouillard',
-  hail:     'La grêle',
-}
-
-// « À retenir » : le jour au plus gros écart, sur sa température la plus ratée.
+// « Plus gros écart » : le jour le moins juste, sur sa température la plus ratée.
 export function highlightSentence(days) {
   const worst = days.reduce((a, b) => (dayGap(b) > dayGap(a) ? b : a))
-  if (dayGap(worst) === 0) return 'Températures justes sur les 7 jours.'
+  if (dayGap(worst) === 0) return 'Aucun, toutes vos températures étaient justes.'
 
   const { iso, forecast, observed } = worst
-  const minDiff = observed.min - forecast.min
-  const maxDiff = observed.max - forecast.max
-  const onMax = Math.abs(maxDiff) >= Math.abs(minDiff)
-  const diff = onMax ? maxDiff : minDiff
-  const temp = onMax ? 'la maximale' : 'la minimale'
-  const degrees = `${Math.abs(diff)}°`
-
-  if (isTypeMatch(worst)) {
-    const name = weekdayName(iso)
-    return `${name.charAt(0).toUpperCase()}${name.slice(1)}, ${temp} a fini ${degrees} ${diff > 0 ? 'au-dessus' : 'en dessous'} de votre prévision.`
-  }
-  const subject = TYPE_SUBJECT[observed.type]
-  const verb = subject.startsWith('Les ') ? 'ont' : 'a'
-  const effect = diff < 0 ? `coûté ${degrees} sur ${temp}` : `ajouté ${degrees} à ${temp}`
-  return `${subject} de ${weekdayName(iso)} ${verb} ${effect}.`
+  const onMax = Math.abs(observed.max - forecast.max) >= Math.abs(observed.min - forecast.min)
+  const key = onMax ? 'max' : 'min'
+  return `${dayLabel(iso)}, ${onMax ? 'maximum' : 'minimum'} prévu à ${degrees(forecast[key])}, observé à ${degrees(observed[key])}.`
 }
 
 // « Lecteurs » : total des 7 jours et jour le plus lu.
