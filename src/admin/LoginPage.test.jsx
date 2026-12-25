@@ -2,17 +2,12 @@ import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import LoginPage from './LoginPage'
-import { ThemeProvider } from '../theme/ThemeProvider'
 
-// Reveal's visibility guarantees (reduced-motion / no-IntersectionObserver)
-// are covered once in src/components/Reveal.test.jsx — not repeated per page.
 function renderPage() {
   return render(
-    <ThemeProvider>
-      <MemoryRouter initialEntries={['/admin/login']}>
-        <LoginPage />
-      </MemoryRouter>
-    </ThemeProvider>,
+    <MemoryRouter initialEntries={['/admin/login']}>
+      <LoginPage />
+    </MemoryRouter>,
   )
 }
 
@@ -23,10 +18,7 @@ describe('LoginPage', () => {
 
   it('renders the key copy and controls', () => {
     renderPage()
-    expect(screen.getByText('Administration')).toBeInTheDocument()
-    // "Météo Nicolas" is split across a text node and an italic span.
-    expect(screen.getByRole('heading', { name: /Météo\s+Nicolas/ }))
-      .toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'La Météo de Nico' })).toBeInTheDocument()
     expect(screen.getByLabelText('Identifiant')).toBeInTheDocument()
     expect(screen.getByLabelText('Mot de passe')).toBeInTheDocument()
     expect(
@@ -34,42 +26,29 @@ describe('LoginPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders a theme toggle button so the login surface can switch themes', () => {
-    renderPage()
-    expect(screen.getByRole('button', { name: /Thème/ })).toBeInTheDocument()
-  })
-
   it('disables the submit button when username/password are empty', () => {
     renderPage()
     expect(screen.getByRole('button', { name: 'Se connecter' })).toBeDisabled()
   })
 
-  it('reveals the error banner on its first appearance', async () => {
-    // The banner is routed through Reveal so it fades in the first time an
-    // error is shown, matching the rest of the page's entrance motion.
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: false,
-        json: async () => ({ error: 'Identifiants invalides' }),
-      }),
-    )
+  it.each([
+    [401, 'Identifiant ou mot de passe incorrect.'],
+    [500, 'Connexion impossible. Réessayez plus tard.'],
+  ])('explains a %i', async (status, message) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status }))
     renderPage()
     fireEvent.change(screen.getByLabelText('Identifiant'), { target: { value: 'a' } })
     fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: 'b' } })
     fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
-
-    const banner = await screen.findByRole('alert')
-    expect(banner).toHaveClass('reveal')
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
   })
 
-  it('keeps the same banner across consecutive failed logins (no disappear, no re-reveal)', async () => {
+  it('keeps the same banner across consecutive failed logins', async () => {
     // The error is never cleared on submit, so a second failed login must not
-    // tear the banner down and rebuild it — that would replay the entrance
-    // animation. Same DOM node across both failures proves it stayed mounted.
+    // make the form jump. Same DOM node across both failures proves it stayed mounted.
     const fetchMock = vi
       .fn()
-      .mockResolvedValue({ ok: false, json: async () => ({ error: 'Identifiants invalides' }) })
+      .mockResolvedValue({ ok: false, status: 401 })
     vi.stubGlobal('fetch', fetchMock)
 
     renderPage()

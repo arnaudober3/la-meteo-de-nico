@@ -5,7 +5,7 @@ import { TYPE_LABEL } from '../theme'
 
 // jsdom n'évalue pas la cascade : on vérifie la palette en lisant le fichier.
 const css = readFileSync(join(process.cwd(), 'src/sky/sky.css'), 'utf8')
-const light = css.match(/\n\.sky-page \{([\s\S]*?)\n\}/)[1]
+const light = css.match(/\n\.sky-page,\n\.adm \{([\s\S]*?)\n\}/)[1]
 const dark = css.match(/\.sky-page\[data-dark\] \{([\s\S]*?)\n\}/)[1]
 const tokens = (body) => [...body.matchAll(/(--s-[\w-]+):/g)].map((m) => m[1]).sort()
 

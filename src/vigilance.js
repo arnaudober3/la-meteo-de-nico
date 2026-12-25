@@ -1,7 +1,4 @@
 // Shared vocabulary for the weather-warning (vigilance) feature.
-// Ported from the Claude Design project (vig-core.jsx) — harmonised palette only.
-
-export const VIG_LEVELS = ['none', 'jaune', 'orange', 'rouge']
 
 export const LEVEL_META = {
   none:   { n: 0, label: 'Pas de vigilance', word: 'Rien à signaler' },
@@ -9,24 +6,6 @@ export const LEVEL_META = {
   orange: { n: 2, label: 'Orange', word: 'Soyez très vigilant' },
   rouge:  { n: 3, label: 'Rouge',  word: 'Vigilance absolue' },
 }
-
-// Muted palette that sits inside the warm paper space (hue stepped yellow→red).
-// Colors are CSS-variable references so the banner re-themes with the page:
-// the light oklch values live in :root and the dark ones in
-// :root[data-theme="dark"] (src/index.css). Keeping raw oklch here would leave
-// the vigilance banner bright pastel in dark mode.
-export const VIG_PALETTE = {
-  jaune:  { dot: 'var(--c-vig-jaune-dot)',  ink: 'var(--c-vig-jaune-ink)',  wash: 'var(--c-vig-jaune-wash)',  edge: 'var(--c-vig-jaune-edge)' },
-  orange: { dot: 'var(--c-vig-orange-dot)', ink: 'var(--c-vig-orange-ink)', wash: 'var(--c-vig-orange-wash)', edge: 'var(--c-vig-orange-edge)' },
-  rouge:  { dot: 'var(--c-vig-rouge-dot)',  ink: 'var(--c-vig-rouge-ink)',  wash: 'var(--c-vig-rouge-wash)',  edge: 'var(--c-vig-rouge-edge)' },
-}
-
-export function vig(level) {
-  return VIG_PALETTE[level] ?? null
-}
-
-// Template for a fresh vigilance row (used by the admin editor, subtask 03).
-export const EMPTY_VIG = { level: 'jaune', pheno: 'orages', start: '', end: '' }
 
 // Normalise a forecast to the canonical `vigilances` array (see DEV-39).
 // - already an array -> keep it, dropping falsy entries and any level:'none';

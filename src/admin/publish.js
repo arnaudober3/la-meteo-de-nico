@@ -1,9 +1,9 @@
-import { getToken, clearToken } from './auth'
+import { SessionExpiredError, getToken, clearToken } from './auth'
 
 export async function publishForecast(payload) {
   const token = getToken()
   if (!token) {
-    throw new Error('Session expirée')
+    throw new SessionExpiredError()
   }
 
   const res = await fetch('/api/forecast', {
@@ -17,7 +17,7 @@ export async function publishForecast(payload) {
 
   if (res.status === 401) {
     clearToken()
-    throw new Error('Session expirée')
+    throw new SessionExpiredError()
   }
 
   if (!res.ok) {

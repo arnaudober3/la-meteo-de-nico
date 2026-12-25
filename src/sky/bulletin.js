@@ -6,16 +6,16 @@ import { TYPE_LABEL } from '../theme'
 // rester testable.
 
 const EVENING_HOUR = 19 // à partir de 19 h, la page parle de demain
-const MIN_POP = 20 // en dessous, le risque de pluie n'est pas affiché
-const MIN_WIND = 20 // vent affiché pour le jour mis en avant
-const MIN_WIND_ROW = 30 // vent affiché dans la liste des jours suivants
+export const MIN_POP = 20 // en dessous, le risque de pluie n'est pas affiché
+export const MIN_WIND = 20 // vent affiché pour le jour mis en avant
+export const MIN_WIND_ROW = 30 // vent affiché dans la liste des jours suivants
 const MIN_RELIABILITY = 60 // en dessous, la prévision est « à confirmer »
 
-const WET = new Set(['rain', 'downpour', 'drizzle', 'storm', 'snow', 'sleet', 'hail'])
+export const WET = new Set(['rain', 'downpour', 'drizzle', 'storm', 'snow', 'sleet', 'hail'])
 
 // Pour chaque direction : comment l'écrire, l'angle de la flèche (vers où va le
 // vent) et sa composante horizontale pour l'animation.
-const WIND = {
+export const WIND = {
   N:  { from: 'du nord',        angle: 180, dx: 0 },
   NE: { from: 'de nord\u2011est',   angle: 225, dx: -0.71 },
   E:  { from: "d'est",          angle: 270, dx: -1 },
@@ -26,8 +26,8 @@ const WIND = {
   NO: { from: 'de nord\u2011ouest', angle: 135, dx: 0.71 },
 }
 
-const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1)
-const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1)
+export const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1)
+export const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 
 // ── Dates ──
 
@@ -41,7 +41,7 @@ function daysBetween(from, to) {
   return Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000)
 }
 
-const format = (iso, options) =>
+export const format = (iso, options) =>
   new Intl.DateTimeFormat('fr-FR', { ...options, timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`))
 
 export function parisNow(date = new Date()) {
@@ -64,10 +64,13 @@ export const degrees = (t) => `${Math.round(t)}°`.replace('-', '−')
 // Un orage se dit « orages » dans une phrase, les autres temps gardent leur nom.
 export const typeWord = (type) => (type === 'storm' ? 'orages' : lower(TYPE_LABEL[type]))
 
+// Ce qui tombe, selon le temps : « risque de neige ».
+export const precipWord = (type) =>
+  ({ snow: 'neige', sleet: 'pluie ou neige', hail: 'grêle' })[type] ?? 'pluie'
+
 function popInfo(day) {
   if (!(day.pop >= MIN_POP)) return null
-  const what =
-    { snow: 'neige', sleet: 'pluie ou neige', hail: 'grêle' }[day.type] ?? 'pluie'
+  const what = precipWord(day.type)
   return { value: `${day.pop} %`, label: `Risque de ${what}`, text: `${day.pop} % de risque de ${what}`, snow: day.type === 'snow' }
 }
 
@@ -80,7 +83,7 @@ function windInfo(day) {
   }
 }
 
-const isUnsure = (day) => day.reliability != null && day.reliability < MIN_RELIABILITY
+export const isUnsure = (day) => day.reliability != null && day.reliability < MIN_RELIABILITY
 
 // « 16 h », « 20 % » : le nombre et son unité ne se séparent pas en fin de ligne.
 const keepUnits = (text) => text.replace(/(\d) (?=(?:h|km|cm|mm)(?![\p{L}\d])|%)/gu, '$1\u00a0')

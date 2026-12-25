@@ -147,12 +147,14 @@ const GLYPHS = {
   ),
 }
 
+/** `label=""` : icône décorative, quand le temps est déjà écrit à côté. */
 export default function WeatherIcon({ type, label = TYPE_LABEL[type] }) {
   const id = useId().replace(/\W/g, '')
   const glyph = GLYPHS[type]
   if (!glyph) return null
+  const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true }
   return (
-    <svg className="sky-icon" role="img" aria-label={label} viewBox="0 0 64 64">
+    <svg className="sky-icon" {...a11y} viewBox="0 0 64 64">
       {glyph(id)}
     </svg>
   )

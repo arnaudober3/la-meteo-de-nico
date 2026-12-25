@@ -17,21 +17,6 @@
   --c-hairline:   rgba(31, 26, 19, 0.14);
   --c-warm:       #c34a2a;
   --c-cool:       #4b6d9c;
-
-  /* Vigilance banner palette (light). Mirrors the former hard-coded oklch
-     values from vigilance.js so the banner is pixel-identical in light mode. */
-  --c-vig-jaune-dot:   oklch(0.80 0.10 84);
-  --c-vig-jaune-ink:   oklch(0.47 0.075 72);
-  --c-vig-jaune-wash:  oklch(0.935 0.045 88);
-  --c-vig-jaune-edge:  oklch(0.83 0.085 84);
-  --c-vig-orange-dot:  oklch(0.69 0.125 52);
-  --c-vig-orange-ink:  oklch(0.45 0.105 46);
-  --c-vig-orange-wash: oklch(0.915 0.06 62);
-  --c-vig-orange-edge: oklch(0.74 0.11 52);
-  --c-vig-rouge-dot:   oklch(0.56 0.145 30);
-  --c-vig-rouge-ink:   oklch(0.43 0.13 30);
-  --c-vig-rouge-wash:  oklch(0.895 0.065 38);
-  --c-vig-rouge-edge:  oklch(0.63 0.14 30);
 }
 
 :root[data-theme="dark"] {
@@ -45,23 +30,6 @@
   --c-hairline:   rgba(236, 229, 214, 0.16);
   --c-warm:       #e0693f;
   --c-cool:       #89a6cd;
-
-  /* Vigilance banner palette (dark): washes form a distinct lightness ladder
-     (jaune brightest → rouge deepest) with boosted chroma so the three chips
-     read as clearly different severity bands, not near-grey boxes. Hue stays
-     within its light-mode family; ink lifts to light for legible labels. */
-  --c-vig-jaune-dot:   oklch(0.80 0.11 84);
-  --c-vig-jaune-ink:   oklch(0.86 0.09 88);
-  --c-vig-jaune-wash:  oklch(0.36 0.075 88);
-  --c-vig-jaune-edge:  oklch(0.50 0.08 84);
-  --c-vig-orange-dot:  oklch(0.72 0.13 52);
-  --c-vig-orange-ink:  oklch(0.82 0.11 60);
-  --c-vig-orange-wash: oklch(0.32 0.09 58);
-  --c-vig-orange-edge: oklch(0.52 0.11 52);
-  --c-vig-rouge-dot:   oklch(0.64 0.15 30);
-  --c-vig-rouge-ink:   oklch(0.80 0.12 32);
-  --c-vig-rouge-wash:  oklch(0.28 0.09 34);
-  --c-vig-rouge-edge:  oklch(0.55 0.13 30);
 }
 
 *, *::before, *::after {
@@ -134,19 +102,6 @@ body {
     --c-hairline:   rgba(31, 26, 19, 0.14);
     --c-warm:       #c34a2a;
     --c-cool:       #4b6d9c;
-
-    --c-vig-jaune-dot:   oklch(0.80 0.10 84);
-    --c-vig-jaune-ink:   oklch(0.47 0.075 72);
-    --c-vig-jaune-wash:  oklch(0.935 0.045 88);
-    --c-vig-jaune-edge:  oklch(0.83 0.085 84);
-    --c-vig-orange-dot:  oklch(0.69 0.125 52);
-    --c-vig-orange-ink:  oklch(0.45 0.105 46);
-    --c-vig-orange-wash: oklch(0.915 0.06 62);
-    --c-vig-orange-edge: oklch(0.74 0.11 52);
-    --c-vig-rouge-dot:   oklch(0.56 0.145 30);
-    --c-vig-rouge-ink:   oklch(0.43 0.13 30);
-    --c-vig-rouge-wash:  oklch(0.895 0.065 38);
-    --c-vig-rouge-edge:  oklch(0.63 0.14 30);
   }
   /* Belt-and-braces: keep the page frame light even if the vars above
      are ever overridden. */

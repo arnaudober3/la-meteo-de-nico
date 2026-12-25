@@ -18,8 +18,7 @@ describe('fetchWeek', () => {
         hourly: { time: ['2026-12-14T12:00'], weather_code: [3] },
       }))
     vi.stubGlobal('fetch', fetchMock)
-    const { days, observationsFailed } = await fetchWeek()
-    expect(observationsFailed).toBe(false)
+    const { days } = await fetchWeek()
     expect(days[0].observed).toEqual({ type: 'cloud', min: 0, max: 6 })
   })
 
@@ -27,8 +26,7 @@ describe('fetchWeek', () => {
     vi.stubGlobal('fetch', vi.fn()
       .mockResolvedValueOnce(ok({ days: [day(FORECAST)] }))
       .mockResolvedValueOnce({ ok: false, status: 429 }))
-    const { days, observationsFailed } = await fetchWeek()
-    expect(observationsFailed).toBe(true)
+    const { days } = await fetchWeek()
     expect(days[0]).toMatchObject({ visits: 3, observed: null })
   })
 

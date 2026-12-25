@@ -2,8 +2,10 @@
    La page prend la couleur du temps. Palette claire sur .sky-page, palette du
    soir sur [data-dark] (posé par App après 19 h).
    La mise en page bureau commence à 1024px, comme WIDE dans skyEngine.js. */
-/* Le sombre est réservé à l'écran : on imprime toujours sur fond clair. */
-.sky-page {
+/* Le sombre est réservé à l'écran : on imprime toujours sur fond clair.
+   L'admin (.adm) reprend la palette claire et les icônes. */
+.sky-page,
+.adm {
   --s-ground: #FFFFFF;
   --s-list: #F3F8FC;
   --s-ink: #15406A;
@@ -44,7 +46,9 @@
   --s-sky-sleet: #9AB8D8;
   --s-sky-fog: #B3BDC2;
   --s-sky-hail: #8FB1D8;
+}
 
+.sky-page {
   --pad: 20px;
   container: page / inline-size;
   min-height: 100vh;
