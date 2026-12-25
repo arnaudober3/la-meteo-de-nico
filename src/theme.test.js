@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { HF, WEATHER_TINT, tempColor } from './theme'
+import { HF, TYPE_LABEL, tempColor } from './theme'
 
 describe('theme tokens', () => {
   it('maps every HF key to a var(--c-*) reference (no hard-coded hex)', () => {
@@ -26,15 +26,13 @@ describe('theme tokens', () => {
     }
   })
 
-  it('maps every WEATHER_TINT type to a var(--c-tint-<type>) reference', () => {
+  it('names the 11 weather types, for the public page and the admin', () => {
     const types = [
       'sun', 'partly', 'cloud', 'rain', 'downpour', 'storm',
       'drizzle', 'snow', 'sleet', 'fog', 'hail',
     ]
-    expect(Object.keys(WEATHER_TINT).sort()).toEqual([...types].sort())
-    for (const type of types) {
-      expect(WEATHER_TINT[type]).toBe(`var(--c-tint-${type})`)
-    }
+    expect(Object.keys(TYPE_LABEL).sort()).toEqual([...types].sort())
+    for (const type of types) expect(TYPE_LABEL[type]).toBeTruthy()
   })
 
   it('tempColor(20) still returns an rgb() string (unchanged behavior)', () => {

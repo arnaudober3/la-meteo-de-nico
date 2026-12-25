@@ -30,16 +30,16 @@ export function tempColor(t) {
   return `rgb(${r|0},${g|0},${bl|0})`
 }
 
-export const WEATHER_TINT = {
-  sun:      "var(--c-tint-sun)",
-  partly:   "var(--c-tint-partly)",
-  cloud:    "var(--c-tint-cloud)",
-  rain:     "var(--c-tint-rain)",
-  downpour: "var(--c-tint-downpour)",
-  storm:    "var(--c-tint-storm)",
-  drizzle:  "var(--c-tint-drizzle)",
-  snow:     "var(--c-tint-snow)",
-  sleet:    "var(--c-tint-sleet)",
-  fog:      "var(--c-tint-fog)",
-  hail:     "var(--c-tint-hail)",
+export const TYPE_LABEL = {
+  sun:      'Ensoleillé',
+  partly:   'Peu nuageux',
+  cloud:    'Couvert',
+  rain:     'Averses',
+  downpour: 'Pluie continue',
+  drizzle:  'Bruine',
+  storm:    'Orageux',
+  snow:     'Neige',
+  sleet:    'Neige fondue',
+  fog:      'Brouillard',
+  hail:     'Grêle',
 }

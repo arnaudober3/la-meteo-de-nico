@@ -1,23 +1,23 @@
-import { useEffect, useState } from 'react'
-import { HF } from './theme'
+import { useEffect, useMemo, useState } from 'react'
 import { normalizeVigilances } from './vigilance'
 import { checkAuth } from './admin/auth'
-import Hero from './components/Hero'
-import RangeList from './components/RangeList'
-import Advice from './components/Advice'
-import Reveal from './components/Reveal'
-import ThemeToggle from './theme/ThemeToggle'
+import { useTheme } from './theme/ThemeProvider'
+import { activeVigilances, isEvening, readBulletin } from './sky/bulletin'
+import { useBulletin, useParisNow } from './sky/useBulletin'
+import Today from './components/Today'
+import NextDays from './components/NextDays'
+import VigilanceBanner, { StaleBanner } from './components/VigilanceBanner'
+import { LoadingPage, MessagePage } from './components/BulletinStates'
+import './sky/sky.css'
 
-function formatDate(iso) {
-  if (!iso) return '—'
-  const [y, m, d] = iso.split('-')
-  return `${d} · ${m} · ${y}`
-}
+const THEME_LABEL = { light: 'clair', dark: 'sombre', auto: 'automatique' }
 
 function App() {
-  const [forecast, setForecast] = useState(null)
-  const [status, setStatus] = useState('loading') // 'loading' | 'empty' | 'ready' | 'error'
+  const { status, forecast, offline, retry } = useBulletin()
+  const now = useParisNow()
+  const { mode, resolved, cycle } = useTheme()
   const [isAdmin, setIsAdmin] = useState(false)
+  const [playing, setPlaying] = useState(true)
 
   useEffect(() => {
     let cancelled = false
@@ -27,185 +27,78 @@ function App() {
       // Nicolas ne compte pas dans ses propres lecteurs.
       if (!valid) fetch('/api/visit', { method: 'POST' }).catch(() => {})
     })
-    fetch('/api/forecast')
-      .then(async (res) => {
-        if (res.status === 404) return { empty: true }
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.json()
-      })
-      .then((data) => {
-        if (cancelled) return
-        if (data.empty) {
-          setStatus('empty')
-        } else {
-          setForecast(data)
-          setStatus('ready')
-        }
-      })
-      .catch(() => { if (!cancelled) setStatus('error') })
     return () => { cancelled = true }
   }, [])
 
-  function todayOffset(startDate) {
-    if (!startDate) return 0
-    const start = new Date(startDate + 'T12:00:00')
-    const now = new Date(new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date()) + 'T12:00:00')
-    return Math.round((now - start) / 86_400_000)
-  }
+  const evening = isEvening(now)
+  // En automatique, la page s'assombrit aussi le soir. Un choix explicite l'emporte.
+  const dark = resolved === 'dark' || (mode === 'auto' && evening)
+  const city = forecast?.city ?? 'Mulhouse'
+  const bulletin = useMemo(() => readBulletin(forecast, now), [forecast, now])
 
-  function addDays(isoStr, n) {
-    const d = new Date(isoStr + 'T12:00:00')
-    d.setDate(d.getDate() + n)
-    return d.toISOString().slice(0, 10)
-  }
+  const retryButton = <button type="button" className="sky-button" onClick={retry}>Réessayer</button>
 
-  const offset = todayOffset(forecast?.startDate)
-  const days = forecast?.days ?? []
-  const today = days[offset] ?? null
-  const rest = days.slice(offset + 1)
-  // Shift startDate to today so Hero/RangeList compute months from the right anchor
-  const effectiveStartDate = forecast?.startDate ? addDays(forecast.startDate, offset) : null
-
-  return (
-    <main className="smn-main" style={{
-      maxWidth: 920,
-      margin: "0 auto",
-      padding: "32px 24px 80px",
-      color: HF.ink,
-    }}>
-      <Reveal as="header" delay={1} className="smn-header" style={{
-        display: "flex", alignItems: "baseline", justifyContent: "space-between",
-        gap: 16,
-        marginBottom: 22,
-        paddingBottom: 18,
-        borderBottom: `1px solid ${HF.hairline}`,
-      }}>
-        <div>
-          {isAdmin ? (
-            <a
-              href="/admin"
-              style={{
-                display: 'inline-block',
-                fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10,
-                letterSpacing: ".22em", textTransform: "uppercase",
-                color: HF.inkFaint, marginBottom: 6,
-                textDecoration: 'underline', textUnderlineOffset: 3,
-              }}
-              onMouseEnter={e => e.currentTarget.style.color = HF.ink}
-              onMouseLeave={e => e.currentTarget.style.color = HF.inkFaint}
-            >
-              Admin →
-            </a>
-          ) : (
-            <div style={{
-              fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10,
-              letterSpacing: ".22em", textTransform: "uppercase",
-              color: HF.inkFaint, marginBottom: 6,
-            }}>Bulletin local · Nicolas</div>
+  let page
+  if (status === 'loading') {
+    page = <LoadingPage city={city} dark={dark} />
+  } else if (status === 'error' || (offline && !bulletin)) {
+    page = (
+      <MessagePage
+        city={city} dark={dark}
+        title="Bulletin impossible à charger"
+        text="Vérifiez votre connexion, puis réessayez."
+      >
+        {retryButton}
+      </MessagePage>
+    )
+  } else if (!bulletin) {
+    page = (
+      <MessagePage
+        city={city} dark={dark}
+        title="Pas de bulletin aujourd'hui"
+        text={status === 'empty' ? "Nicolas n'a pas encore publié." : "Nicolas n'a pas publié depuis plusieurs jours."}
+      >
+        <a href="https://meteofrance.com/">Voir Météo-France</a>
+      </MessagePage>
+    )
+  } else {
+    const vigilances = bulletin.stale
+      ? []
+      : activeVigilances(normalizeVigilances(forecast), now, forecast.lastUpdate)
+    page = (
+      <>
+        {offline && (
+          <div role="status" className="sky-notice">
+            <span>Hors connexion, dernier bulletin reçu.</span>
+            {retryButton}
+          </div>
+        )}
+        {bulletin.stale && !offline && <StaleBanner from={bulletin.stale} />}
+        <VigilanceBanner vigilances={vigilances} evening={evening} />
+        <main>
+          <Today day={bulletin.hero} city={city} published={bulletin.published} dark={dark} playing={playing} />
+          {bulletin.advice && (
+            <section className="sky-advice">
+              <p>{bulletin.advice} <span>{bulletin.signature}</span></p>
+            </section>
           )}
-          <h1 className="smn-header-title" style={{
-            margin: 0,
-            fontFamily: "'Newsreader', Georgia, serif",
-            fontSize: 36, fontWeight: 400, letterSpacing: "-0.02em",
-            color: HF.ink, whiteSpace: "nowrap",
-          }}>
-            {forecast?.city ?? 'Mulhouse'},{' '}
-            <span style={{ fontStyle: "italic", color: HF.inkSoft }}>
-              {forecast?.region ?? 'Haut-Rhin'}
-            </span>
-          </h1>
-        </div>
-        <div style={{
-          display: "flex", alignItems: "center", gap: 14,
-        }}>
-          <div className="smn-header-meta" style={{
-            fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
-            letterSpacing: ".06em", color: HF.inkSoft, textAlign: "right",
-          }}>
-            <div>{formatDate(forecast?.startDate)}</div>
-            <div style={{ color: HF.inkFaint, marginTop: 4 }}>
-              {forecast ? `mis à jour à ${forecast.lastUpdate}` : '…'}
-            </div>
+          <NextDays days={bulletin.rows} />
+        </main>
+        <footer className="sky-footer">
+          <span>Données Météo-France</span>
+          <div>
+            {isAdmin && <a href="/admin">Admin</a>}
+            <button type="button" onClick={cycle}>Thème : {THEME_LABEL[mode]}</button>
+            <button type="button" className="sky-motion" onClick={() => setPlaying((on) => !on)}>
+              {playing ? "Arrêter l'animation" : "Relancer l'animation"}
+            </button>
           </div>
-          <ThemeToggle />
-        </div>
-      </Reveal>
+        </footer>
+      </>
+    )
+  }
 
-      {status === 'error' ? (
-        <Reveal style={{
-          padding: "60px 24px",
-          textAlign: "center",
-          fontFamily: "'Newsreader', Georgia, serif",
-          fontSize: 20, color: HF.inkSoft,
-        }}>
-          Impossible de charger les prévisions.
-        </Reveal>
-      ) : status === 'empty' ? (
-        <Reveal style={{
-          padding: "60px 24px",
-          textAlign: "center",
-          fontFamily: "'Newsreader', Georgia, serif",
-          fontSize: 22, color: HF.inkSoft,
-        }}>
-          Pas encore de bulletin.
-          <div style={{
-            marginTop: 10,
-            fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
-            letterSpacing: ".18em", textTransform: "uppercase",
-            color: HF.inkFaint,
-          }}>
-            Revenez bientôt
-          </div>
-        </Reveal>
-      ) : status === 'loading' ? (
-        <Reveal style={{
-          padding: "60px 24px",
-          textAlign: "center",
-          fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
-          letterSpacing: ".18em", textTransform: "uppercase",
-          color: HF.inkFaint,
-        }}>
-          Chargement…
-        </Reveal>
-      ) : !today ? (
-        <Reveal style={{
-          padding: "60px 24px",
-          textAlign: "center",
-          fontFamily: "'Newsreader', Georgia, serif",
-          fontSize: 22, color: HF.inkSoft,
-        }}>
-          Pas de bulletin pour aujourd'hui.
-          <div style={{
-            marginTop: 10,
-            fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
-            letterSpacing: ".18em", textTransform: "uppercase",
-            color: HF.inkFaint,
-          }}>
-            Revenez bientôt
-          </div>
-        </Reveal>
-      ) : (
-        <>
-          <Hero day={today} startDate={effectiveStartDate} vigilances={normalizeVigilances(forecast)} />
-          <RangeList days={rest} startDate={effectiveStartDate} />
-          <Advice text={forecast.advice} />
-        </>
-      )}
-
-      <Reveal as="footer" style={{
-        marginTop: 40,
-        paddingTop: 18,
-        borderTop: `1px solid ${HF.hairline}`,
-        display: "flex", justifyContent: "space-between",
-        fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 10,
-        letterSpacing: ".14em", textTransform: "uppercase",
-        color: HF.inkFaint,
-      }}>
-        <span>Source · Météo-France</span>
-        <span>La Météo de Nico · 2026</span>
-      </Reveal>
-    </main>
-  )
+  return <div className="sky-page" data-dark={dark || undefined}>{page}</div>
 }
 
 export default App
