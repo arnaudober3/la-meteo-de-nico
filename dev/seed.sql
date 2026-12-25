@@ -1,5 +1,5 @@
--- Données fictives pour la base D1 LOCALE : npm run db:seed:local
--- Remplace le bulletin local. Ne jamais lancer avec --remote.
+-- Données fictives pour la base D1 LOCALE : npm run db:reset, qui
+-- recrée la base locale avant de la remplir. Ne jamais lancer avec --remote.
 --
 -- Tout est daté par rapport au jour du lancement (heure de Paris en hiver :
 -- UTC+1). Relancer le script quand le bulletin devient trop vieux.
