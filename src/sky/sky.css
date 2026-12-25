@@ -1,6 +1,6 @@
 /* ── Page publique : « le ciel » ─────────────────────────────────
    La page prend la couleur du temps. Palette claire sur .sky-page, palette du
-   soir sur [data-dark] (posé par App : thème sombre, ou automatique après 19 h).
+   soir sur [data-dark] (posé par App : appareil en sombre, ou après 19 h).
    La mise en page bureau commence à 1024px, comme WIDE dans skyEngine.js. */
 /* Le sombre est réservé à l'écran : on imprime toujours sur fond clair. */
 .sky-page {

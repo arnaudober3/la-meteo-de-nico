@@ -15,6 +15,13 @@ function renderAt(date, forecast) {
   return render(<ThemeProvider><App /></ThemeProvider>)
 }
 
+function stubMatchMedia(dark) {
+  window.matchMedia = vi.fn().mockImplementation((query) => ({
+    matches: dark && query === '(prefers-color-scheme: dark)',
+    media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+  }))
+}
+
 const MORNING = '2026-12-23T09:00:00+01:00'
 const EVENING = '2026-12-23T20:00:00+01:00'
 const isDark = (container) => container.querySelector('.sky-page').hasAttribute('data-dark')
@@ -25,9 +32,7 @@ describe('public page', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     // Pas de canvas 2D dans jsdom : le ciel animé ne se monte pas.
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
-    window.matchMedia = vi.fn().mockImplementation((query) => ({
-      matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
-    }))
+    stubMatchMedia(false)
   })
 
   afterEach(() => {
@@ -48,14 +53,29 @@ describe('public page', () => {
     expect(isDark(container)).toBe(false)
   })
 
-  it('talks about tomorrow in the evening, in dark unless light was chosen', async () => {
+  it('talks about tomorrow in the evening, in dark', async () => {
     const { container } = renderAt(EVENING, FORECAST)
     expect(await screen.findByText('Demain, jeudi 24 décembre')).toBeInTheDocument()
     expect(isDark(container)).toBe(true)
-    fireEvent.click(screen.getByRole('button', { name: 'Thème : automatique' }))
-    expect(screen.getByRole('button', { name: 'Thème : clair' })).toBeInTheDocument()
-    expect(isDark(container)).toBe(false)
   })
+
+  it('is dark all day on a dark device', async () => {
+    stubMatchMedia(true)
+    const { container } = renderAt(MORNING, FORECAST)
+    await screen.findByRole('heading', { level: 2, name: 'Averses' })
+    expect(isDark(container)).toBe(true)
+  })
+
+  it.each([['dark', MORNING, false], ['light', EVENING, true]])(
+    'ignores a saved %s theme, which it offers no way to change',
+    async (theme, date, dark) => {
+      window.localStorage.setItem('theme', theme)
+      const { container } = renderAt(date, FORECAST)
+      await screen.findByRole('list', { name: 'Les prochains jours' })
+      expect(isDark(container)).toBe(dark)
+      expect(screen.queryByRole('button', { name: /Thème/ })).toBeNull()
+    },
+  )
 
   it('shows the vigilance of the day, but not that of an old bulletin', async () => {
     const vigilances = [{ level: 'orange', pheno: 'neige', start: '', end: '' }]

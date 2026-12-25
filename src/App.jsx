@@ -10,12 +10,10 @@ import VigilanceBanner, { StaleBanner } from './components/VigilanceBanner'
 import { LoadingPage, MessagePage } from './components/BulletinStates'
 import './sky/sky.css'
 
-const THEME_LABEL = { light: 'clair', dark: 'sombre', auto: 'automatique' }
-
 function App() {
   const { status, forecast, offline, retry } = useBulletin()
   const now = useParisNow()
-  const { mode, resolved, cycle } = useTheme()
+  const { systemDark } = useTheme()
   const [isAdmin, setIsAdmin] = useState(false)
   const [playing, setPlaying] = useState(true)
 
@@ -31,8 +29,9 @@ function App() {
   }, [])
 
   const evening = isEvening(now)
-  // En automatique, la page s'assombrit aussi le soir. Un choix explicite l'emporte.
-  const dark = resolved === 'dark' || (mode === 'auto' && evening)
+  // Sombre comme l'appareil, et le soir. Le thème choisi dans l'admin ne joue pas
+  // ici : la page publique n'a pas de bouton pour en changer.
+  const dark = systemDark || evening
   const city = forecast?.city ?? 'Mulhouse'
   const bulletin = useMemo(() => readBulletin(forecast, now), [forecast, now])
 
@@ -88,7 +87,6 @@ function App() {
           <span>Données Météo-France</span>
           <div>
             {isAdmin && <a href="/admin">Admin</a>}
-            <button type="button" onClick={cycle}>Thème : {THEME_LABEL[mode]}</button>
             <button type="button" className="sky-motion" onClick={() => setPlaying((on) => !on)}>
               {playing ? "Arrêter l'animation" : "Relancer l'animation"}
             </button>
