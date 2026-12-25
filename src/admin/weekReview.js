@@ -26,7 +26,7 @@ export function summarize(days) {
   }
 }
 
-// Échelle commune à tous les jours, avec 1° de marge (comme RangeList).
+// Échelle commune à tous les jours, avec 1° de marge.
 export function tempScale(days) {
   const temps = days.flatMap(({ forecast: f, observed: o }) => [f.min, f.max, o.min, o.max])
   const min = Math.min(...temps) - 1

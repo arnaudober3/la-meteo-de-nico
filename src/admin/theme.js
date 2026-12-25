@@ -29,18 +29,6 @@ export const themeStyle = {
 }
 
 export const TYPES = ['sun', 'partly', 'cloud', 'rain', 'downpour', 'drizzle', 'storm', 'snow', 'sleet', 'fog', 'hail']
-export const TYPE_LABEL = {
-  sun:      'Ensoleillé',
-  partly:   'Peu nuageux',
-  cloud:    'Couvert',
-  rain:     'Averses',
-  downpour: 'Pluie continue',
-  drizzle:  'Bruine',
-  storm:    'Orageux',
-  snow:     'Neige',
-  sleet:    'Neige fondue',
-  fog:      'Brouillard',
-  hail:     'Grêle',
-}
+export { TYPE_LABEL } from '../theme'
 
 export const FR_MONTHS = ['jan', 'fév', 'mar', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc']
