@@ -32,11 +32,11 @@ export function LoadingPage({ city, dark }) {
   )
 }
 
-/** Plein écran quand il n'y a rien à montrer : erreur, ou aucun bulletin valable. */
-export function MessagePage({ city, dark, title, text, children }) {
+/** Plein écran quand il n'y a rien à montrer : erreur, aucun bulletin valable, adresse inconnue. */
+export function MessagePage({ city, dark, weather = 'cloud', className = '', title, text, children }) {
   return (
-    <main className="sky-message">
-      <Sky am="cloud" pm="cloud" night={dark} className="is-message" />
+    <main className={`sky-message ${className}`}>
+      <Sky am={weather} pm={weather} night={dark} className="is-message" />
       <SkyHeader city={city} />
       <div className="sky-message-body">
         <h2>{title}</h2>

@@ -342,6 +342,17 @@
 .sky-message p { margin: 0 0 20px; font-size: 17px; line-height: 1.4; }
 .sky-message a { display: inline-flex; align-items: center; min-height: 44px; }
 
+/* Adresse inconnue : la page dans le brouillard. */
+.sky-message.is-lost { background: var(--s-sky-fog); }
+.sky-message.is-lost .sky-button {
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 24px;
+  color: var(--s-button-ink);
+  font-size: 16px;
+  text-decoration: none;
+}
+
 /* ── Très petit écran : la barre des températures laisse la place au texte ── */
 @container page (max-width: 350px) {
   .sky-day { grid-template-columns: minmax(0, 1fr) 92px 68px; column-gap: 8px; }
@@ -376,6 +387,11 @@
   .sky-glyph { width: 20px; height: 20px; }
   .sky-fact .sky-glyph-drop { width: 17px; height: 21px; }
   .sky-fact .sky-glyph-snow { width: 21px; height: 21px; }
+
+  .sky-message.is-lost .sky-canvas { height: 100%; }
+  .sky-message.is-lost .sky-message-body { max-width: 640px; padding-bottom: 56px; }
+  .sky-message.is-lost h2 { font-size: 64px; }
+  .sky-message.is-lost p { font-size: 20px; text-wrap: balance; }
 
   .sky-advice { padding: 30px var(--pad); }
   .sky-advice p { font-size: 28px; }
