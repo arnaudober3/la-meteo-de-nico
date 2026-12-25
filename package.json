@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
+    "db:seed:local": "npm run db:migrate:local && wrangler d1 execute nicolas-weather --local --file dev/seed.sql",
     "preview:pages": "npm run build && wrangler pages dev ./dist",
     "db:migrate:local": "wrangler d1 migrations apply nicolas-weather --local"
   },
