@@ -53,17 +53,26 @@ describe('public page', () => {
     expect(isDark(container)).toBe(false)
   })
 
+  it('shows a bitter cold day that is still to be confirmed', async () => {
+    const [today, ...next] = FORECAST.days
+    const cold = { ...today, cond: 'Neige', type: 'snow', am: 'snow', pm: 'sun', min: -12, max: -10, reliability: 50 }
+    const { container } = renderAt(MORNING, { ...FORECAST, days: [cold, ...next] })
+    const unsure = await screen.findByText('Prévision à confirmer')
+    expect(unsure.closest('.sky-fact').querySelector('svg')).toBeInTheDocument()
+    expect(container.querySelector('.sky-temps')).toHaveClass('is-wide')
+  })
+
   it('talks about tomorrow in the evening, in dark', async () => {
     const { container } = renderAt(EVENING, FORECAST)
     expect(await screen.findByText('Demain, jeudi 24 décembre')).toBeInTheDocument()
     expect(isDark(container)).toBe(true)
   })
 
-  it('is dark all day on a dark device', async () => {
+  it('stays light during the day on a dark device', async () => {
     stubMatchMedia(true)
     const { container } = renderAt(MORNING, FORECAST)
     await screen.findByRole('heading', { level: 2, name: 'Averses' })
-    expect(isDark(container)).toBe(true)
+    expect(isDark(container)).toBe(false)
   })
 
   it.each([['dark', MORNING, false], ['light', EVENING, true]])(

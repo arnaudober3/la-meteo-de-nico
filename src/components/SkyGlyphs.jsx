@@ -20,6 +20,12 @@ export const SunriseGlyph = () => (
   </svg>
 )
 
+export const UnsureGlyph = () => (
+  <svg className="sky-glyph" aria-hidden="true" viewBox="0 0 20 20" {...line}>
+    <path d="M6 7a4 4 0 1 1 5.6 3.7c-1 .5-1.6 1.1-1.6 2.3M10 17.2v.1" />
+  </svg>
+)
+
 // Flèche vers où va le vent, ou volutes quand la direction n'est pas connue.
 export const WindGlyph = ({ angle }) =>
   angle == null ? (

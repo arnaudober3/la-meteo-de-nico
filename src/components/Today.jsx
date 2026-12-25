@@ -1,7 +1,7 @@
 import { sunTimes } from '../sun'
 import Sky from './Sky'
 import SkyHeader from './SkyHeader'
-import { DropGlyph, SnowGlyph, SunriseGlyph, WindGlyph } from './SkyGlyphs'
+import { DropGlyph, SnowGlyph, SunriseGlyph, UnsureGlyph, WindGlyph } from './SkyGlyphs'
 
 // Au-delà, le texte libre de Nicolas ne tient plus en grand.
 const LONG_COND = 16
@@ -58,7 +58,7 @@ export default function Today({ day, city, published, dark, playing }) {
               {day.pop && <Fact glyph={day.pop.snow ? <SnowGlyph /> : <DropGlyph />}>{day.pop.text}</Fact>}
               {day.wind && <Fact glyph={<WindGlyph angle={day.wind.angle} />}>{day.wind.text}</Fact>}
               {sun && <Fact glyph={<SunriseGlyph />}>Soleil {sun.sunrise} → {sun.sunset}</Fact>}
-              {day.unsure && <div>Prévision à confirmer</div>}
+              {day.unsure && <Fact glyph={<UnsureGlyph />}>Prévision à confirmer</Fact>}
             </div>
           </>
         )}
