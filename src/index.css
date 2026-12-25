@@ -55,31 +55,6 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* ── Motion primitives (Option A) ────────────────────────────────
-   Presentational only. Reveal elements start hidden (opacity:0) and
-   fade+rise into place. Every animated element is
-   forced to its final visible state under reduced-motion and print
-   (below) so the page is never blank when motion is off. */
-.reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity 0.8s cubic-bezier(0.2, 0.75, 0.25, 1),
-    transform 0.8s cubic-bezier(0.2, 0.75, 0.25, 1);
-}
-.reveal.in {
-  opacity: 1;
-  transform: none;
-}
-.reveal.d1 { transition-delay: 0.08s; }
-.reveal.d2 { transition-delay: 0.16s; }
-.reveal.d3 { transition-delay: 0.24s; }
-.reveal.d4 { transition-delay: 0.32s; }
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-}
-
 @page {
   size: A4 portrait;
   margin: 0.5cm;
@@ -117,7 +92,4 @@ body {
     transition: none !important;
     animation: none !important;
   }
-  /* Reveal elements start at opacity:0 — force final visible state or
-     printed output is blank. */
-  .reveal { opacity: 1 !important; transform: none !important; }
 }
