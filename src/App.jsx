@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { normalizeVigilances } from './vigilance'
 import { checkAuth } from './admin/auth'
-import { useTheme } from './theme/ThemeProvider'
 import { activeVigilances, isEvening, readBulletin } from './sky/bulletin'
 import { useBulletin, useParisNow } from './sky/useBulletin'
 import Today from './components/Today'
@@ -13,7 +12,6 @@ import './sky/sky.css'
 function App() {
   const { status, forecast, offline, retry } = useBulletin()
   const now = useParisNow()
-  const { systemDark } = useTheme()
   const [isAdmin, setIsAdmin] = useState(false)
   const [playing, setPlaying] = useState(true)
 
@@ -29,9 +27,9 @@ function App() {
   }, [])
 
   const evening = isEvening(now)
-  // Sombre comme l'appareil, et le soir. Le thème choisi dans l'admin ne joue pas
-  // ici : la page publique n'a pas de bouton pour en changer.
-  const dark = systemDark || evening
+  // Claire le jour, sombre le soir, quels que soient le réglage de l'appareil et le
+  // thème choisi dans l'admin.
+  const dark = evening
   const city = forecast?.city ?? 'Mulhouse'
   const bulletin = useMemo(() => readBulletin(forecast, now), [forecast, now])
 
